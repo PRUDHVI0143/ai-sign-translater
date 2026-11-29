@@ -114,6 +114,8 @@ html:not(.dark) .bg-cyber-card .text-rose-300 {
 }
 
 html:not(.dark) .bg-cyber-card .bg-slate-900,
+html:not(.dark) .bg-cyber-card .bg-slate-900\/50,
+html:not(.dark) .bg-cyber-card .bg-slate-900\/60,
 html:not(.dark) .bg-cyber-card .bg-slate-900\/80,
 html:not(.dark) .bg-cyber-card .bg-slate-900\/90,
 html:not(.dark) .bg-cyber-card .bg-slate-950,

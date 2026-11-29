@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { playSound } from '../utils/sound';
 import { LOCALES, translateSignKey } from '../utils/translations';
+import SignHandDiagram from './SignHandDiagram';
 
 const SUGGESTION_WORDS = [
   'HELLO', 'HI', 'BYE', 'HELP', 'HOW ARE YOU', 'FINE',
@@ -532,8 +533,8 @@ export default function SignTranslator({
         {/* Detailed Modal/Card for Selected Reference Sign */}
         {selectedRefSign && dictionary[selectedRefSign] && (
           <div className="mt-4 p-4 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-slate-200 animate-fadeIn">
-            <div className="flex items-start justify-between">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex-1 min-w-[220px]">
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-bold text-cyan-300">
                     {dictionary[selectedRefSign].name || selectedRefSign}
@@ -556,12 +557,18 @@ export default function SignTranslator({
                   </ul>
                 )}
               </div>
-              <button
-                onClick={() => setSelectedRefSign(null)}
-                className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800"
-              >
-                Close
-              </button>
+              <div className="flex items-start gap-3">
+                <SignHandDiagram
+                  signKey={selectedRefSign}
+                  fingerStates={dictionary[selectedRefSign].finger_states || {}}
+                />
+                <button
+                  onClick={() => setSelectedRefSign(null)}
+                  className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         )}

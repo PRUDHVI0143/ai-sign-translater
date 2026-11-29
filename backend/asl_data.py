@@ -787,6 +787,84 @@ ASL_DICTIONARY: Dict[str, Dict[str, Any]] = {
         "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
         "difficulty": "Beginner"
     },
+    "HAPPY": {
+        "label": "HAPPY",
+        "category": "word",
+        "name": "Happy",
+        "description": "Use a flat open hand ('B' or open 5-hand) and brush upward on your chest twice with a smile.",
+        "tips": [
+            "Flat open hand facing chest",
+            "Brush upward gently twice",
+            "Bright, cheerful facial expression"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "SAD": {
+        "label": "SAD",
+        "category": "word",
+        "name": "Sad",
+        "description": "Hold open 5-hands in front of your face and move them gently downward.",
+        "tips": [
+            "All 5 fingers spread slightly",
+            "Lower hands slowly downward",
+            "Show a sad facial expression"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "EXCITED": {
+        "label": "EXCITED",
+        "category": "word",
+        "name": "Excited",
+        "description": "Bend your middle fingers slightly forward from an open hand and brush upward alternately near your chest.",
+        "tips": [
+            "Open hand with middle finger angled slightly forward",
+            "Brush upward energetically",
+            "Expressive, upbeat face"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "WHO": {
+        "label": "WHO",
+        "category": "word",
+        "name": "Who?",
+        "description": "Extend your index finger upright near your chin and bend/wiggle the tip slightly.",
+        "tips": [
+            "Index finger extended upright",
+            "Other 3 fingers curled into palm",
+            "Furrow eyebrows slightly for a WH-question"
+        ],
+        "finger_states": {"thumb": False, "index": True, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "WHAT": {
+        "label": "WHAT",
+        "category": "word",
+        "name": "What?",
+        "description": "Hold open 5-hands palms up and shake them gently side-to-side.",
+        "tips": [
+            "Open 5-hand with palm facing upward",
+            "Gentle side-to-side shake",
+            "Furrow eyebrows for a WH-question"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "WHERE": {
+        "label": "WHERE",
+        "category": "word",
+        "name": "Where?",
+        "description": "Extend your index finger straight up and wave it gently side-to-side.",
+        "tips": [
+            "Index finger pointing straight up",
+            "Wave gently left and right",
+            "Other fingers curled tightly"
+        ],
+        "finger_states": {"thumb": False, "index": True, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
     "PLEASE": {
         "label": "PLEASE",
         "category": "word",
@@ -955,6 +1033,32 @@ CURRICULUM: List[Dict[str, Any]] = [
         "signs": ["HELP", "STOP", "BATHROOM", "YES", "NO"],
         "level": "All Levels",
         "xp_per_sign": 45,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_emotions",
+        "title": "Emotions & Feelings: Happy, Sad & Excited",
+        "subtitle": "Express how you feel clearly in ASL",
+        "description": "Practice expressing feelings with handshape and facial cues: Happy, Sad, Excited, Fine, and I Love You.",
+        "signs": ["HAPPY", "SAD", "EXCITED", "FINE", "I_LOVE_YOU"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_questions",
+        "title": "Questions: Who, What & Where",
+        "subtitle": "Ask everyday WH-questions in conversation",
+        "description": "Learn essential question signs: Who, What, Where, How Are You?, and Yes/No.",
+        "signs": ["WHO", "WHAT", "WHERE", "HOW_ARE_YOU", "YES"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
         "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
         "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
         "video_title": "25 Basic ASL Signs For Beginners",
