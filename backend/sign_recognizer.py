@@ -594,7 +594,7 @@ class SignLanguageEngine:
             if not actual_f["ring"] and not actual_f["pinky"]:
                 geo_score += 10
 
-        elif target in ("FOUR", "B"):
+        elif target in ("FOUR", "B", "STOP"):
             if actual_f["index"] and actual_f["middle"] and actual_f["ring"] and actual_f["pinky"]:
                 geo_score += 35
             if not actual_f["thumb"]:
@@ -602,7 +602,7 @@ class SignLanguageEngine:
             else:
                 tips.append("Fold your thumb across your palm.")
 
-        elif target in ("FIVE", "HELLO", "PLEASE", "HI", "BYE", "HOW_ARE_YOU", "FINE", "GOOD_MORNING"):
+        elif target in ("FIVE", "HELLO", "PLEASE", "HI", "BYE", "HOW_ARE_YOU", "FINE", "GOOD_MORNING", "MOM", "DAD"):
             if all(actual_f[k] for k in ["thumb", "index", "middle", "ring", "pinky"]):
                 geo_score += 50
 

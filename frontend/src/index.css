@@ -93,15 +93,34 @@ html:not(.dark) .bg-cyber-dark .text-slate-300 {
 
 html:not(.dark) .bg-cyber-card .text-slate-400,
 html:not(.dark) .bg-cyber-dark .text-slate-400 {
-  color: #64748b;
+  color: #475569;
+}
+
+/* Crisp readable emerald & warm-orange accents in Light Mode */
+html:not(.dark) .bg-cyber-card .text-emerald-300,
+html:not(.dark) .bg-cyber-card .text-emerald-400 {
+  color: #047857;
+}
+
+html:not(.dark) .bg-cyber-card .text-cyan-300,
+html:not(.dark) .bg-cyber-card .text-cyan-400,
+html:not(.dark) .bg-cyber-card .text-amber-300,
+html:not(.dark) .bg-cyber-card .text-amber-400 {
+  color: #c2410c;
+}
+
+html:not(.dark) .bg-cyber-card .text-rose-300 {
+  color: #be123c;
 }
 
 html:not(.dark) .bg-cyber-card .bg-slate-900,
 html:not(.dark) .bg-cyber-card .bg-slate-900\/80,
 html:not(.dark) .bg-cyber-card .bg-slate-900\/90,
 html:not(.dark) .bg-cyber-card .bg-slate-950,
+html:not(.dark) .bg-cyber-card .bg-slate-950\/70,
 html:not(.dark) .bg-cyber-card .bg-slate-950\/80 {
-  background-color: #f8fafc;
+  background-color: #f4fbf7;
+  border-color: #d1fae5;
 }
 
 html:not(.dark) .bg-cyber-card .bg-slate-800,

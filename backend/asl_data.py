@@ -657,6 +657,136 @@ ASL_DICTIONARY: Dict[str, Dict[str, Any]] = {
         "finger_states": {"thumb": False, "index": True, "middle": False, "ring": False, "pinky": False},
         "difficulty": "Beginner"
     },
+    "MOM": {
+        "label": "MOM",
+        "category": "word",
+        "name": "Mom / Mother",
+        "description": "Spread all 5 fingers open (5-handshape) and tap your thumb tip gently against your chin.",
+        "tips": [
+            "Open 5-hand with fingers spread",
+            "Tap thumb tip against your chin",
+            "Keep palm facing sideways"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "DAD": {
+        "label": "DAD",
+        "category": "word",
+        "name": "Dad / Father",
+        "description": "Spread all 5 fingers open (5-handshape) and tap your thumb tip gently against your forehead.",
+        "tips": [
+            "Open 5-hand with fingers spread",
+            "Tap thumb tip against your forehead",
+            "Same handshape as Mom, higher location"
+        ],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "FRIEND": {
+        "label": "FRIEND",
+        "category": "word",
+        "name": "Friend",
+        "description": "Hook your index finger like an 'X' and link/hook both index fingers together (representing two friends).",
+        "tips": [
+            "Bend index finger into a hook",
+            "Other fingers curled comfortably",
+            "Keep hand in neutral chest space"
+        ],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "FAMILY": {
+        "label": "FAMILY",
+        "category": "word",
+        "name": "Family",
+        "description": "Form the 'F' handshape (thumb and index circle, 3 fingers up) and sweep forward in a small circle.",
+        "tips": [
+            "Touch thumb tip to index tip ('F' shape)",
+            "Extend middle, ring, and pinky upright",
+            "Move in a gentle outward circle"
+        ],
+        "finger_states": {"thumb": False, "index": False, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "WATER": {
+        "label": "WATER",
+        "category": "word",
+        "name": "Water",
+        "description": "Form a 'W' handshape (index, middle, ring up) and tap your index finger gently against your chin twice.",
+        "tips": [
+            "Extend index, middle, and ring fingers ('W')",
+            "Thumb holds pinky down",
+            "Tap gently near chin"
+        ],
+        "finger_states": {"thumb": False, "index": True, "middle": True, "ring": True, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "EAT": {
+        "label": "EAT",
+        "category": "word",
+        "name": "Eat / Food",
+        "description": "Bring all fingertips together into a flattened 'O' (flat-O) and tap them gently toward your mouth.",
+        "tips": [
+            "Pinch all 4 fingertips to thumb tip",
+            "Move hand toward mouth",
+            "Tap twice for 'Food'"
+        ],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "DRINK": {
+        "label": "DRINK",
+        "category": "word",
+        "name": "Drink",
+        "description": "Form a 'C' handshape as if holding a cup and tilt it gently toward your mouth.",
+        "tips": [
+            "Curve fingers and thumb into a 'C' cup shape",
+            "Tilt upward toward mouth",
+            "Keep wrist relaxed"
+        ],
+        "finger_states": {"thumb": True, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "MORE": {
+        "label": "MORE",
+        "category": "word",
+        "name": "More",
+        "description": "Bring fingertips together into a flat 'O' shape and tap them together in front of your chest.",
+        "tips": [
+            "Fingertips touch thumb tip cleanly",
+            "Tap hands together gently",
+            "Great everyday request sign"
+        ],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "STOP": {
+        "label": "STOP",
+        "category": "word",
+        "name": "Stop",
+        "description": "Hold a flat 'B' hand upright and bring it down firmly onto your open palm (or hold palm forward).",
+        "tips": [
+            "4 fingers straight and together ('B' hand)",
+            "Firm decisive downward/forward motion",
+            "Palm clear to camera"
+        ],
+        "finger_states": {"thumb": False, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "BATHROOM": {
+        "label": "RESTROOM",
+        "category": "word",
+        "name": "Bathroom / Restroom",
+        "description": "Form the 'T' handshape (thumb tucked under index finger) and shake your wrist gently side-to-side.",
+        "tips": [
+            "Closed fist with thumb tucked under index ('T')",
+            "Shake gently left and right",
+            "Essential everyday sign"
+        ],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
     "PLEASE": {
         "label": "PLEASE",
         "category": "word",
@@ -784,6 +914,45 @@ CURRICULUM: List[Dict[str, Any]] = [
         "subtitle": "Normal conversation phrases & polite replies",
         "description": "Practice real-life small talk: How Are You?, Fine, Yes, No, Thank You, Please, Sorry, Help, OK, and I Love You.",
         "signs": ["HOW_ARE_YOU", "FINE", "YES", "NO", "THANK_YOU", "PLEASE", "SORRY", "HELP", "OK", "I_LOVE_YOU"],
+        "level": "All Levels",
+        "xp_per_sign": 45,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_family",
+        "title": "Family & People: Mom, Dad & Friends",
+        "subtitle": "Essential signs for family and loved ones",
+        "description": "Learn to sign Mom, Dad, Friend, Family, and I Love You with clear location and handshape cues.",
+        "signs": ["MOM", "DAD", "FRIEND", "FAMILY", "I_LOVE_YOU"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_food_drink",
+        "title": "Food & Drink: Water, Eat & More",
+        "subtitle": "Daily dining and request signs",
+        "description": "Practice everyday dining signs: Water, Eat, Drink, More, and Please.",
+        "signs": ["WATER", "EAT", "DRINK", "MORE", "PLEASE"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_essentials",
+        "title": "Emergency & Needs: Help, Stop & Restroom",
+        "subtitle": "Important everyday safety and need signs",
+        "description": "Master vital signs for urgent or daily needs: Help, Stop, Bathroom, Yes, and No.",
+        "signs": ["HELP", "STOP", "BATHROOM", "YES", "NO"],
         "level": "All Levels",
         "xp_per_sign": 45,
         "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
