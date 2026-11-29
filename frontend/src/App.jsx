@@ -465,12 +465,12 @@ export default function App() {
                   onResetFailsafe={handleResetFailsafe}
                 />
 
-                <div className="mt-3 p-3.5 rounded-xl bg-slate-900/90 border border-cyber-border text-xs text-slate-300">
+                <div className="mt-3 p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-emerald-200 dark:border-cyber-border text-xs text-slate-700 dark:text-slate-300 shadow-sm">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-cyan-300">AI Practice Coach</span>
-                    <span className="font-mono text-emerald-400 font-bold">{frameData.learning?.match_score || 0}% match</span>
+                    <span className="font-semibold text-emerald-700 dark:text-cyan-300">AI Practice Coach</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{frameData.learning?.match_score || 0}% match</span>
                   </div>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Position your hand in the video box and mimic the target handshape shown on the right.
                   </p>
                 </div>

@@ -105,9 +105,12 @@ export default function SignAcademy({
     }
   }, [currentSignKey, onSetTargetSign]);
 
-  // Handle successful validation hold
+  const celebrationLockRef = useRef(false);
+
+  // Trigger celebration when a hold completes
   useEffect(() => {
-    if (isHeldStable && !celebration) {
+    if (isHeldStable && !celebrationLockRef.current) {
+      celebrationLockRef.current = true;
       setCelebration(true);
       playSound('action');
 
@@ -121,37 +124,57 @@ export default function SignAcademy({
         nextSet.add(currentSignKey);
         return nextSet;
       });
-
-      // Advance to next sign (or next letter in Spelling Challenge) after short celebration
-      const timer = setTimeout(() => {
-        setCelebration(false);
-        if (spellingMode) {
-          if (spellingLetterIdx < currentSpellingWord.length - 1) {
-            setSpellingLetterIdx((prev) => prev + 1);
-          } else {
-            setSpellingWordIdx((prev) => (prev + 1) % SPELLING_WORDS.length);
-            setSpellingLetterIdx(0);
-          }
-        } else if (selectedSignIdx < activeLesson.signs.length - 1) {
-          setSelectedSignIdx((prev) => prev + 1);
-        }
-      }, 1400);
-
-      return () => clearTimeout(timer);
+    } else if (!isHeldStable) {
+      celebrationLockRef.current = false;
     }
-  }, [isHeldStable, celebration, currentSignKey, selectedSignIdx, activeLesson, spellingMode, spellingLetterIdx, currentSpellingWord]);
+  }, [isHeldStable, currentSignKey, activeLesson]);
+
+  // Auto-advance after celebration (separate effect so timer is never cancelled by state change)
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => {
+      setCelebration(false);
+      if (spellingMode) {
+        if (spellingLetterIdx < currentSpellingWord.length - 1) {
+          setSpellingLetterIdx((prev) => prev + 1);
+        } else {
+          setSpellingWordIdx((prev) => (prev + 1) % SPELLING_WORDS.length);
+          setSpellingLetterIdx(0);
+        }
+      } else if (selectedSignIdx < activeLesson.signs.length - 1) {
+        setSelectedSignIdx((prev) => prev + 1);
+      } else if (selectedLessonIdx < curriculum.length - 1) {
+        const nextLessonIdx = selectedLessonIdx + 1;
+        setSelectedLessonIdx(nextLessonIdx);
+        setSelectedSignIdx(0);
+        setShowVideo(curriculum[nextLessonIdx]?.id === 'lesson_tutorial');
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [celebration]);
 
   const handleNext = () => {
+    setCelebration(false);
     if (selectedSignIdx < activeLesson.signs.length - 1) {
       setSelectedSignIdx(selectedSignIdx + 1);
-      setCelebration(false);
+    } else if (selectedLessonIdx < curriculum.length - 1) {
+      const nextIdx = selectedLessonIdx + 1;
+      setSelectedLessonIdx(nextIdx);
+      setSelectedSignIdx(0);
+      setShowVideo(curriculum[nextIdx]?.id === 'lesson_tutorial');
     }
   };
 
   const handlePrev = () => {
+    setCelebration(false);
     if (selectedSignIdx > 0) {
       setSelectedSignIdx(selectedSignIdx - 1);
-      setCelebration(false);
+    } else if (selectedLessonIdx > 0) {
+      const prevIdx = selectedLessonIdx - 1;
+      setSelectedLessonIdx(prevIdx);
+      const prevSigns = curriculum[prevIdx]?.signs || [];
+      setSelectedSignIdx(Math.max(0, prevSigns.length - 1));
+      setShowVideo(curriculum[prevIdx]?.id === 'lesson_tutorial');
     }
   };
 
@@ -333,7 +356,7 @@ export default function SignAcademy({
                 />
               </div>
             </div>
-            {pct === 100 && hasNextLesson && (
+            {hasNextLesson && (
               <button
                 onClick={() => {
                   const nextIdx = selectedLessonIdx + 1;
@@ -342,7 +365,7 @@ export default function SignAcademy({
                   setCelebration(false);
                   setShowVideo(curriculum[nextIdx]?.id === 'lesson_tutorial');
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-bold transition-all"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm"
               >
                 <span>Next Lesson</span>
                 <ChevronRight className="w-4 h-4" />
@@ -420,13 +443,19 @@ export default function SignAcademy({
               </div>
               <h3 className="text-2xl font-bold text-white tracking-wide">Awesome Job!</h3>
               <p className="text-sm text-emerald-300 font-mono">+{activeLesson.xp_per_sign || 30} XP Earned</p>
+              <button
+                onClick={handleNext}
+                className="mt-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all"
+              >
+                Continue →
+              </button>
               <span className="text-xs text-slate-400">Loading next sign...</span>
             </div>
           )}
 
           <div>
             {/* Header: Sign Navigation & Difficulty */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <span className="text-xs uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full bg-cyber-neon/15 text-cyber-neon border border-cyber-neon/30">
                 {signInfo.category || 'Alphabet'}
               </span>
@@ -434,20 +463,24 @@ export default function SignAcademy({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={handlePrev}
-                  disabled={selectedSignIdx === 0}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 border border-cyber-border"
+                  disabled={selectedSignIdx === 0 && selectedLessonIdx === 0}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 border border-cyber-border text-xs font-semibold"
+                  title="Previous sign or lesson"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Prev</span>
                 </button>
                 <span className="text-xs font-mono text-slate-400 px-2">
                   {selectedSignIdx + 1} / {activeLesson.signs.length}
                 </span>
                 <button
                   onClick={handleNext}
-                  disabled={selectedSignIdx === activeLesson.signs.length - 1}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 border border-cyber-border"
+                  disabled={selectedSignIdx === activeLesson.signs.length - 1 && selectedLessonIdx === curriculum.length - 1}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-30 text-xs font-semibold shadow-sm"
+                  title={selectedSignIdx === activeLesson.signs.length - 1 ? 'Move to next lesson' : 'Next sign / question'}
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <span>{selectedSignIdx === activeLesson.signs.length - 1 && selectedLessonIdx < curriculum.length - 1 ? 'Next Lesson' : 'Next'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

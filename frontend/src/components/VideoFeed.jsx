@@ -24,8 +24,8 @@ export default function VideoFeed({
     if (action.includes('SLIDE')) return 'text-cyan-400 border-cyan-500/40 bg-cyan-500/10';
     if (action.includes('VOLUME') || action.includes('MUTE')) return 'text-purple-400 border-purple-500/40 bg-purple-500/10';
     if (action.includes('MOVE')) return 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10';
-    if (action.includes('PAUSE') || action.includes('STOP')) return 'text-rose-400 border-rose-500/40 bg-rose-500/10';
-    return 'text-slate-400 border-slate-700 bg-slate-800/40';
+    if (action.includes('PAUSE') || action.includes('STOP')) return 'text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-500/40 bg-rose-50/95 dark:bg-rose-500/15';
+    return 'text-orange-700 dark:text-orange-300 border-orange-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90';
   };
 
   const fingers = [
