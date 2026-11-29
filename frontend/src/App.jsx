@@ -303,6 +303,7 @@ export default function App() {
             <div className="lg:col-span-6 flex flex-col gap-6">
               <VideoFeed
                 frameImage={frameData.image}
+                landmarks={frameData.landmarks}
                 gesture={frameData.sign_translation?.name || frameData.gesture}
                 confidence={frameData.sign_translation?.confidence || frameData.confidence}
                 action={frameData.sign_translation?.sign !== 'NONE' ? `SIGN: ${frameData.sign_translation?.sign}` : 'IDLE'}

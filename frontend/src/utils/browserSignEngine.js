@@ -37,7 +37,7 @@ export function classifyBrowserHand(hand, dictionary = {}) {
   const thumbCos = cos3(vec3(hand[2], hand[3]), vec3(hand[3], hand[4]));
   const dThumbIdx = dist3(hand[4], hand[5]) / palm;
   const dThumbPinky = dist3(hand[4], hand[17]) / palm;
-  const thumb = (thumbCos > 0.30 && dThumbIdx > 0.48) || dThumbPinky > 1.02;
+  const thumb = (thumbCos > 0.22 && dThumbIdx > 0.42) || dThumbPinky > 0.95;
 
   const index = fingerExtended(hand, 5);
   const middle = fingerExtended(hand, 9);
