@@ -252,13 +252,14 @@ async def video_processing_loop():
                 if executor and executor.is_dragging:
                     executor.handle_pinch_drag(is_pinching=False)
 
-            # 2. Sign Language Recognition & Learning Evaluation
+            # 2. Face anchor + Sign Language Recognition & Learning Evaluation
+            face_box = tracker.detect_face(frame) if tracker else None
             sign_res = None
             second_landmarks = detections[1].landmarks if len(detections) > 1 else None
             if sign_engine and landmarks_list:
-                sign_res = sign_engine.process(landmarks_list, second_hand=second_landmarks)
+                sign_res = sign_engine.process(landmarks_list, second_hand=second_landmarks, face_box=face_box)
             elif sign_engine:
-                sign_res = sign_engine.process([])
+                sign_res = sign_engine.process([], face_box=face_box)
 
             # Draw visual landmarks onto frame for frontend stream
             annotated_frame = tracker.draw_landmarks(frame, detections)

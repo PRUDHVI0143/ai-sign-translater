@@ -362,7 +362,8 @@ class SignLanguageEngine:
         feats: Dict[str, Any],
         landmarks: List[Dict[str, Any]],
         motion: Optional[Dict[str, bool]] = None,
-        second_hand: Optional[List[Dict[str, Any]]] = None
+        second_hand: Optional[List[Dict[str, Any]]] = None,
+        face_box: Optional[Dict[str, float]] = None
     ) -> Tuple[str, float]:
         """
         Orientation-, movement-, and two-hand-aware 5-parameter ASL classifier
@@ -406,6 +407,18 @@ class SignLanguageEngine:
             return "I_LOVE_YOU", 0.95
 
         if thumb and index and middle and ring and pinky:
+            # Use face anchors (chin vs forehead) to distinguish THANK_YOU / DAD / HELLO
+            if face_box:
+                mid_tip = landmarks[12]
+                thumb_tip = landmarks[4]
+                cx = face_box["center_x"]
+                fw = max(0.12, face_box["w"])
+                chin_y = face_box["chin_y"]
+                forehead_y = face_box["forehead_y"]
+                if abs(mid_tip.get("x", 0.5) - cx) < fw * 1.1 and abs(mid_tip.get("y", 0.5) - chin_y) < 0.16:
+                    return "THANK_YOU", 0.94
+                if abs(thumb_tip.get("x", 0.5) - cx) < fw * 1.1 and abs(thumb_tip.get("y", 0.5) - forehead_y) < 0.14:
+                    return "DAD", 0.91
             return "HELLO", 0.92
 
         # 2. THREE (ASL 3: thumb + index + middle, ring & pinky curled)
@@ -534,7 +547,15 @@ class SignLanguageEngine:
 
         return "UNKNOWN", 0.40
 
-    def evaluate_learning(self, target: str, feats: Dict[str, Any], detected_sign: str, detected_conf: float) -> Tuple[int, List[str]]:
+    def evaluate_learning(
+        self,
+        target: str,
+        feats: Dict[str, Any],
+        detected_sign: str,
+        detected_conf: float,
+        landmarks: Optional[List[Dict[str, Any]]] = None,
+        face_box: Optional[Dict[str, float]] = None
+    ) -> Tuple[int, List[str]]:
         """
         Compares user's current hand pose to the target learning sign.
         Returns (match_score [0-100], feedback_tips).
@@ -602,11 +623,27 @@ class SignLanguageEngine:
             else:
                 tips.append("Fold your thumb across your palm.")
 
-        elif target in ("FIVE", "HELLO", "PLEASE", "HI", "BYE", "HOW_ARE_YOU", "FINE", "GOOD_MORNING", "MOM", "DAD"):
+        elif target in ("FIVE", "HELLO", "PLEASE", "HI", "BYE", "HOW_ARE_YOU", "FINE", "GOOD_MORNING", "MOM", "DAD", "THANK_YOU", "HAPPY", "SAD", "EXCITED", "WHAT"):
             if all(actual_f[k] for k in ["thumb", "index", "middle", "ring", "pinky"]):
-                geo_score += 50
+                geo_score += 40
+                if target in ("THANK_YOU", "MOM") and face_box and landmarks:
+                    mid_y = landmarks[12].get("y", 0.5)
+                    if abs(mid_y - face_box["chin_y"]) < 0.20:
+                        geo_score += 10
+                    else:
+                        geo_score += 5
+                        tips.append("Bring your fingertips closer to your chin/lips.")
+                elif target == "DAD" and face_box and landmarks:
+                    thumb_y = landmarks[4].get("y", 0.5)
+                    if abs(thumb_y - face_box["forehead_y"]) < 0.18:
+                        geo_score += 10
+                    else:
+                        geo_score += 5
+                        tips.append("Tap your thumb near your forehead.")
+                else:
+                    geo_score += 10
 
-        elif target in ("ONE", "NICE_TO_MEET_YOU"):
+        elif target in ("ONE", "NICE_TO_MEET_YOU", "WHO", "WHERE"):
             if actual_f["index"] and not actual_f["middle"] and not actual_f["ring"] and not actual_f["pinky"]:
                 geo_score += 40
             if not actual_f["thumb"]:
@@ -806,7 +843,8 @@ class SignLanguageEngine:
     def process(
         self,
         landmarks: List[Dict[str, Any]],
-        second_hand: Optional[List[Dict[str, Any]]] = None
+        second_hand: Optional[List[Dict[str, Any]]] = None,
+        face_box: Optional[Dict[str, float]] = None
     ) -> SignResult:
         """
         Processes a hand landmark set (plus optional second hand) and returns
@@ -838,7 +876,7 @@ class SignLanguageEngine:
         })
         motion = self._detect_motion_patterns()
         feats = self._extract_features(landmarks)
-        sign_code, raw_conf = self.classify_sign(feats, landmarks, motion, second_hand=second_hand)
+        sign_code, raw_conf = self.classify_sign(feats, landmarks, motion, second_hand=second_hand, face_box=face_box)
 
         # Temporal consensus smoothing across recent frames
         self.history.append((sign_code, raw_conf))
@@ -864,7 +902,7 @@ class SignLanguageEngine:
 
         # Learning evaluation against current target
         target = self.target_sign or "A"
-        match_score, feedback = self.evaluate_learning(target, feats, best_sign, conf)
+        match_score, feedback = self.evaluate_learning(target, feats, best_sign, conf, landmarks=landmarks, face_box=face_box)
 
         # Hold validation mechanic (Hold score >= 75% for 1.0 second)
         is_held_stable = False

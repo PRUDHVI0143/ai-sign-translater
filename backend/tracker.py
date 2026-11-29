@@ -84,6 +84,15 @@ class HandTracker:
         self.min_tracking_confidence = min_tracking_confidence
         self.detector = None
         self._clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
+        self._face_cascade = None
+        self._last_face_box: Optional[Dict[str, float]] = None
+        self._face_frame_counter = 0
+        try:
+            cascade_path = os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
+            if os.path.exists(cascade_path):
+                self._face_cascade = cv2.CascadeClassifier(cascade_path)
+        except Exception:
+            self._face_cascade = None
 
         if MP_TASKS_AVAILABLE:
             try:
@@ -175,6 +184,47 @@ class HandTracker:
             pass
 
         return detections
+
+    def detect_face(self, frame: np.ndarray) -> Optional[Dict[str, float]]:
+        """
+        Lightweight face bounding-box detector (runs every 3 frames on downscaled image)
+        returning normalized forehead & chin anchors for location-aware ASL signs
+        like THANK_YOU, MOM, DAD, WATER, EAT, and DRINK.
+        """
+        if self._face_cascade is None:
+            return None
+
+        self._face_frame_counter += 1
+        if self._face_frame_counter % 3 != 1 and self._last_face_box is not None:
+            return self._last_face_box
+
+        try:
+            h, w, _ = frame.shape
+            small = cv2.resize(frame, (320, 240))
+            gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+            if float(np.mean(gray)) < 95.0:
+                gray = self._clahe.apply(gray)
+            faces = self._face_cascade.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=4, minSize=(40, 40))
+            if len(faces) > 0:
+                # Pick largest face
+                fx, fy, fw, fh = max(faces, key=lambda r: r[2] * r[3])
+                nx = fx / 320.0
+                ny = fy / 240.0
+                nw = fw / 320.0
+                nh = fh / 240.0
+                self._last_face_box = {
+                    "x": nx,
+                    "y": ny,
+                    "w": nw,
+                    "h": nh,
+                    "center_x": nx + nw * 0.5,
+                    "forehead_y": ny + nh * 0.22,
+                    "chin_y": ny + nh * 0.88,
+                }
+                return self._last_face_box
+        except Exception:
+            pass
+        return self._last_face_box
 
     def draw_landmarks(self, frame: np.ndarray, detections: List[HandDetection], draw_bbox: bool = True) -> np.ndarray:
         """

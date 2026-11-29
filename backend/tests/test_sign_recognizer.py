@@ -123,6 +123,17 @@ class TestSignLanguageEngine(unittest.TestCase):
         self.assertEqual(res.sign, "TEST_WAVE")
         self.assertTrue(self.engine.delete_custom_sign("TEST_WAVE"))
 
+    def test_face_aware_thank_you(self):
+        hand = make_hand({"index", "middle", "ring", "pinky"}, thumb_out=True)
+        # Middle fingertip is at y=0.31, x=0.49; place face chin right near (0.50, 0.32)
+        face_box = {"x": 0.38, "y": 0.12, "w": 0.24, "h": 0.24, "center_x": 0.50, "forehead_y": 0.17, "chin_y": 0.32}
+        self.engine.set_learning_target("THANK_YOU")
+        res = None
+        for _ in range(3):
+            res = self.engine.process(hand, face_box=face_box)
+        self.assertEqual(res.sign, "THANK_YOU")
+        self.assertGreaterEqual(res.learning_match_score, 90)
+
 
 if __name__ == "__main__":
     unittest.main()

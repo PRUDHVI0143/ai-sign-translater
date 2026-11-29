@@ -30,7 +30,15 @@ export default function SignAcademy({
   const [selectedLessonIdx, setSelectedLessonIdx] = useState(0);
   const [selectedSignIdx, setSelectedSignIdx] = useState(0);
   const [xp, setXp] = useState(() => Number(localStorage.getItem('gb_academy_xp')) || 120);
-  const [streak, setStreak] = useState(() => Number(localStorage.getItem('gb_academy_streak')) || 3);
+  const [streak, setStreak] = useState(() => {
+    const savedStreak = Number(localStorage.getItem('gb_academy_day_streak'));
+    const lastDate = localStorage.getItem('gb_academy_last_date');
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    if (!lastDate) return 1;
+    if (lastDate === today || lastDate === yesterday) return savedStreak || 1;
+    return 1;
+  });
   const [quizMode, setQuizMode] = useState(false);
   const [spellingMode, setSpellingMode] = useState(false);
   const [spellingWordIdx, setSpellingWordIdx] = useState(0);
@@ -52,7 +60,7 @@ export default function SignAcademy({
   }, [xp]);
 
   useEffect(() => {
-    localStorage.setItem('gb_academy_streak', String(streak));
+    localStorage.setItem('gb_academy_day_streak', String(streak));
   }, [streak]);
 
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -116,8 +124,15 @@ export default function SignAcademy({
 
       const xpGain = activeLesson.xp_per_sign || 30;
       setXp((prev) => prev + xpGain);
-      setStreak((prev) => prev + 1);
       setDailyCount((prev) => prev + 1);
+
+      // Update day-to-day streak once per calendar day
+      const lastDate = localStorage.getItem('gb_academy_last_date');
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (lastDate !== todayKey) {
+        setStreak((prev) => (lastDate === yesterday ? prev + 1 : 1));
+        localStorage.setItem('gb_academy_last_date', todayKey);
+      }
 
       setCompletedSigns((prev) => {
         const nextSet = new Set(prev);
@@ -203,19 +218,24 @@ export default function SignAcademy({
             <Flame className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Streak</span>
-            <span className="text-lg font-bold text-white font-mono">🔥 {streak} Signs</span>
+            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Daily Streak</span>
+            <span className="text-lg font-bold text-white font-mono">
+              🔥 {streak} {streak === 1 ? 'Day' : 'Days'}
+            </span>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-cyber-card border border-cyber-border flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 flex-shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Daily Goal</span>
-            <span className="text-lg font-bold text-white font-mono">
-              {completedSigns.size} · {Math.min(dailyCount, 5)}/5 today
+            <span className="text-base font-bold text-white font-mono whitespace-nowrap">
+              {Math.min(dailyCount, 5)}/5 today
+            </span>
+            <span className="text-[10px] text-slate-400 block">
+              {completedSigns.size} mastered
             </span>
           </div>
           <button
