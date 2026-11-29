@@ -9,6 +9,10 @@ export default function VideoFeed({
   fingerStates,
   isSynthetic,
   cameraEnabled = true,
+  backendConnected = false,
+  browserCameraActive = false,
+  browserVideoRef,
+  browserStatus = '',
   onToggleCamera
 }) {
   const getActionColor = () => {
@@ -26,25 +30,37 @@ export default function VideoFeed({
 
   return (
     <div className="relative rounded-2xl overflow-hidden bg-cyber-card border border-cyber-border shadow-2xl flex flex-col items-center justify-center min-h-[420px] aspect-[4/3] max-w-full">
-      {/* Live Video Feed Image */}
-      {!cameraEnabled ? (
+      {/* Live Video Feed (Browser MediaPipe or Backend Stream) */}
+      {browserCameraActive ? (
+        <video
+          ref={browserVideoRef}
+          autoPlay
+          muted
+          playsInline
+          className="w-full h-full object-cover -scale-x-100 select-none pointer-events-none"
+        />
+      ) : !cameraEnabled ? (
         <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-rose-400">
-            <VideoOff className="w-7 h-7" />
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            {backendConnected ? <VideoOff className="w-7 h-7 text-rose-500" /> : <Video className="w-7 h-7" />}
           </div>
           <div>
-            <p className="text-sm text-white font-semibold">Camera is Turned Off</p>
-            <span className="text-xs text-slate-400 block mt-1">
-              Your webcam is released and inactive for privacy.
+            <p className="text-sm text-slate-800 dark:text-white font-semibold">
+              {backendConnected ? 'Camera is Turned Off' : 'Browser AI Camera Ready'}
+            </p>
+            <span className="text-xs text-slate-500 dark:text-slate-400 block mt-1 max-w-xs">
+              {browserStatus || (backendConnected
+                ? 'Your webcam is released and inactive for privacy.'
+                : 'Click below to run real-time MediaPipe sign tracking directly in your browser.')}
             </span>
           </div>
           {onToggleCamera && (
             <button
               onClick={onToggleCamera}
-              className="mt-1 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all"
+              className="mt-1 flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-sm"
             >
               <Video className="w-3.5 h-3.5" />
-              <span>Turn On Camera</span>
+              <span>{backendConnected ? 'Turn On Camera' : 'Start Browser Camera'}</span>
             </button>
           )}
         </div>
@@ -56,9 +72,10 @@ export default function VideoFeed({
         />
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-          <div className="w-12 h-12 rounded-full border-2 border-cyber-neon/30 border-t-cyber-neon animate-spin" />
-          <p className="text-sm text-slate-300 font-medium">Connecting to AI Vision Pipeline...</p>
-          <span className="text-xs text-slate-500">Ensure Python backend is running on 127.0.0.1:8000</span>
+          <div className="w-12 h-12 rounded-full border-2 border-emerald-200 border-t-emerald-600 animate-spin" />
+          <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">
+            {browserStatus || 'Starting AI Vision Stream...'}
+          </p>
         </div>
       )}
 

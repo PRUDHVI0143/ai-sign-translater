@@ -6,10 +6,15 @@ import SignTranslator from './components/SignTranslator';
 import SignAcademy from './components/SignAcademy';
 import SignBridge from './components/SignBridge';
 import { playSound } from './utils/sound';
+import aslData from './data/aslData.json';
+import { classifyBrowserHand, evaluateBrowserLearning } from './utils/browserSignEngine';
 
 export default function App() {
+  const isStaticHost = typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
   const [activeTab, setActiveTab] = useState('translator'); // 'translator' | 'academy' | 'bridge'
   const [connected, setConnected] = useState(false);
+  const [browserCameraActive, setBrowserCameraActive] = useState(false);
+  const [browserStatus, setBrowserStatus] = useState('');
   const [frameData, setFrameData] = useState({
     image: '',
     landmarks: [],
@@ -48,12 +53,21 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // ASL Curriculum & Dictionary data
-  const [aslDictionary, setAslDictionary] = useState({});
-  const [curriculum, setCurriculum] = useState([]);
+  // Preload static ASL dictionary & curriculum so all 13 lessons work on GitHub Pages too
+  const [aslDictionary, setAslDictionary] = useState(() => aslData.dictionary || {});
+  const [curriculum, setCurriculum] = useState(() => aslData.curriculum || []);
 
   const wsRef = useRef(null);
   const reconnectTimeoutRef = useRef(null);
+
+  // Browser camera + MediaPipe refs (for static GitHub Pages or offline backend)
+  const browserVideoRef = useRef(null);
+  const browserStreamRef = useRef(null);
+  const browserLandmarkerRef = useRef(null);
+  const browserRafRef = useRef(null);
+  const lastVideoTimeRef = useRef(-1);
+  const targetSignRef = useRef('A');
+  const holdStartRef = useRef(null);
 
   const getApiBase = () => {
     if (window.location.port === '5173') {
@@ -71,15 +85,13 @@ export default function App() {
   };
 
   const connectWebSocket = useCallback(() => {
+    if (isStaticHost) return;
     try {
       const wsUrl = getWsUrl();
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
-      ws.onopen = () => {
-        setConnected(true);
-      };
-
+      ws.onopen = () => setConnected(true);
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
@@ -89,19 +101,15 @@ export default function App() {
           console.error('[WebSocket] Parse error:', err);
         }
       };
-
       ws.onclose = () => {
         setConnected(false);
-        reconnectTimeoutRef.current = setTimeout(connectWebSocket, 2000);
+        reconnectTimeoutRef.current = setTimeout(connectWebSocket, 2500);
       };
-
-      ws.onerror = () => {
-        ws.close();
-      };
-    } catch (e) {
-      reconnectTimeoutRef.current = setTimeout(connectWebSocket, 2500);
+      ws.onerror = () => ws.close();
+    } catch {
+      reconnectTimeoutRef.current = setTimeout(connectWebSocket, 3000);
     }
-  }, []);
+  }, [isStaticHost]);
 
   useEffect(() => {
     connectWebSocket();
@@ -111,8 +119,9 @@ export default function App() {
     };
   }, [connectWebSocket]);
 
-  // Fetch ASL dictionary & curriculum
+  // Refresh ASL dictionary & curriculum from local Python backend if available
   useEffect(() => {
+    if (isStaticHost) return;
     const fetchAslData = async () => {
       try {
         const base = getApiBase();
@@ -123,30 +132,137 @@ export default function App() {
         if (dictRes.ok) setAslDictionary(await dictRes.json());
         if (currRes.ok) setCurriculum(await currRes.json());
       } catch {
-        // Backend offline or starting
+        // Static JSON fallback already loaded
       }
     };
     fetchAslData();
-    const interval = setInterval(fetchAslData, 4000);
+    const interval = setInterval(fetchAslData, 5000);
     return () => clearInterval(interval);
+  }, [isStaticHost]);
+
+  const stopBrowserCamera = useCallback(() => {
+    if (browserRafRef.current) {
+      cancelAnimationFrame(browserRafRef.current);
+      browserRafRef.current = null;
+    }
+    if (browserStreamRef.current) {
+      browserStreamRef.current.getTracks().forEach((t) => t.stop());
+      browserStreamRef.current = null;
+    }
+    setBrowserCameraActive(false);
+    setBrowserStatus('');
   }, []);
 
+  const startBrowserCamera = useCallback(async () => {
+    try {
+      stopBrowserCamera();
+      setBrowserStatus('Starting browser camera...');
+      const media = await navigator.mediaDevices.getUserMedia({ video: true });
+      browserStreamRef.current = media;
+      setBrowserCameraActive(true);
+      setTimeout(() => {
+        if (browserVideoRef.current) browserVideoRef.current.srcObject = media;
+      }, 60);
+
+      setBrowserStatus('Loading MediaPipe Hand model...');
+      if (!browserLandmarkerRef.current) {
+        const vision = await import(
+          /* @vite-ignore */
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'
+        );
+        const fileset = await vision.FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
+        browserLandmarkerRef.current = await vision.HandLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath:
+              'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+            delegate: 'GPU'
+          },
+          runningMode: 'VIDEO',
+          numHands: 1
+        });
+      }
+
+      setBrowserStatus('Browser AI Camera Active');
+      let lastFpsTime = performance.now();
+      let frames = 0;
+
+      const loop = () => {
+        const video = browserVideoRef.current;
+        const landmarker = browserLandmarkerRef.current;
+        if (video && landmarker && video.readyState >= 2) {
+          if (video.currentTime !== lastVideoTimeRef.current) {
+            lastVideoTimeRef.current = video.currentTime;
+            const res = landmarker.detectForVideo(video, performance.now());
+            const hand = res?.landmarks?.[0] || [];
+            const signRes = classifyBrowserHand(hand, aslDictionary);
+            const learnRes = evaluateBrowserLearning(targetSignRef.current, signRes, aslDictionary);
+
+            const now = Date.now();
+            if (learnRes.match_score >= 75) {
+              if (!holdStartRef.current) holdStartRef.current = now;
+              else if (now - holdStartRef.current >= 950) learnRes.is_held_stable = true;
+            } else {
+              holdStartRef.current = null;
+            }
+
+            frames += 1;
+            const elapsed = performance.now() - lastFpsTime;
+            let fpsVal = null;
+            if (elapsed >= 1000) {
+              fpsVal = Math.round((frames * 1000) / elapsed);
+              frames = 0;
+              lastFpsTime = performance.now();
+            }
+
+            setFrameData((prev) => ({
+              ...prev,
+              landmarks: hand,
+              gesture: signRes.sign,
+              confidence: signRes.confidence,
+              finger_states: signRes.finger_states,
+              fps: fpsVal ?? prev.fps,
+              camera_enabled: true,
+              sign_translation: signRes,
+              learning: learnRes
+            }));
+          }
+        }
+        browserRafRef.current = requestAnimationFrame(loop);
+      };
+      browserRafRef.current = requestAnimationFrame(loop);
+    } catch (e) {
+      setBrowserCameraActive(false);
+      setBrowserStatus(`Camera error: ${e?.message || 'Permission denied'}`);
+    }
+  }, [aslDictionary, stopBrowserCamera]);
+
+  useEffect(() => () => stopBrowserCamera(), [stopBrowserCamera]);
+
   const handleSetTargetSign = useCallback((target) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+    targetSignRef.current = (target || 'A').toUpperCase();
+    holdStartRef.current = null;
+    if (connected && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({
         type: 'SET_LEARNING_TARGET',
         target
       }));
-    } else {
-      fetch(`${getApiBase()}/api/asl/target`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target })
-      });
     }
-  }, []);
+  }, [connected]);
 
   const handleToggleCamera = () => {
+    if (!connected) {
+      if (browserCameraActive) {
+        stopBrowserCamera();
+        playSound('stop');
+      } else {
+        startBrowserCamera();
+        playSound('action');
+      }
+      return;
+    }
+
     const newEnabled = !(frameData.camera_enabled ?? true);
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({
@@ -163,13 +279,15 @@ export default function App() {
     playSound(newEnabled ? 'action' : 'stop');
   };
 
+  const effectiveCameraOn = connected ? (frameData.camera_enabled ?? true) : browserCameraActive;
+
   return (
     <div className="min-h-screen bg-cyber-dark text-slate-800 dark:text-slate-100 flex flex-col transition-colors">
       <Header
-        connected={connected}
+        connected={connected || browserCameraActive}
         fps={frameData.fps}
         isSynthetic={frameData.is_synthetic}
-        cameraEnabled={frameData.camera_enabled ?? true}
+        cameraEnabled={effectiveCameraOn}
         theme={theme}
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -190,7 +308,11 @@ export default function App() {
                 action={frameData.sign_translation?.sign !== 'NONE' ? `SIGN: ${frameData.sign_translation?.sign}` : 'IDLE'}
                 fingerStates={frameData.sign_translation?.finger_states || frameData.finger_states}
                 isSynthetic={frameData.is_synthetic}
-                cameraEnabled={frameData.camera_enabled ?? true}
+                cameraEnabled={effectiveCameraOn}
+                backendConnected={connected}
+                browserCameraActive={browserCameraActive}
+                browserVideoRef={browserVideoRef}
+                browserStatus={browserStatus}
                 onToggleCamera={handleToggleCamera}
               />
 
@@ -225,7 +347,11 @@ export default function App() {
                   action={frameData.learning?.is_held_stable ? 'PERFECT HOLD!' : `TARGET: ${frameData.learning?.target || 'A'}`}
                   fingerStates={frameData.sign_translation?.finger_states || frameData.finger_states}
                   isSynthetic={frameData.is_synthetic}
-                  cameraEnabled={frameData.camera_enabled ?? true}
+                  cameraEnabled={effectiveCameraOn}
+                  backendConnected={connected}
+                  browserCameraActive={browserCameraActive}
+                  browserVideoRef={browserVideoRef}
+                  browserStatus={browserStatus}
                   onToggleCamera={handleToggleCamera}
                 />
 
