@@ -1,0 +1,13 @@
+node_modules/
+frontend/node_modules/
+desktop/node_modules/
+frontend/dist/
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+backend/custom_signs.json
+.env
+.DS_Store
+Thumbs.db
