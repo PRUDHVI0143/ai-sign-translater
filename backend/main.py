@@ -187,7 +187,7 @@ async def video_processing_loop():
                 await asyncio.sleep(0.01)
                 continue
 
-            # 1. Hand Tracking
+            # 1. Hand Tracking (Sign Language & Learning)
             detections = tracker.process(frame)
 
             gesture_res = GestureResult("NONE", 0.0, "IDLE", {}, None, None, False)
@@ -197,60 +197,7 @@ async def video_processing_loop():
             executed_action = None
 
             if detections:
-                hand = detections[0]
-                landmarks_list = hand.landmarks
-
-                # 2. Gesture Recognition
-                gesture_res = recognizer.recognize(landmarks_list)
-
-                gesture_key = gesture_res.gesture.lower()
-                is_enabled = config.gestures_enabled.get(gesture_key, True)
-
-                # 3. Dynamic Gesture Mapping
-                mapped_action = config.gesture_mappings.get(gesture_key, gesture_res.action)
-
-                if is_enabled:
-                    # Cursor Coordinate Mapping
-                    if gesture_res.cursor_pos:
-                        raw_screen_x, raw_screen_y = stabilizer.map_to_screen(
-                            gesture_res.cursor_pos[0],
-                            gesture_res.cursor_pos[1]
-                        )
-                        smooth_x, smooth_y = stabilizer.smooth_cursor(raw_screen_x, raw_screen_y)
-                        target_cursor = {
-                            "screen_x": smooth_x,
-                            "screen_y": smooth_y,
-                            "norm_x": gesture_res.cursor_pos[0],
-                            "norm_y": gesture_res.cursor_pos[1]
-                        }
-
-                    cursor_tuple = (target_cursor["screen_x"], target_cursor["screen_y"]) if target_cursor else None
-
-                    # Drag-and-Drop Handler (Smart Pinch)
-                    if mapped_action == "LEFT_CLICK_DRAG" or executor.is_dragging:
-                        is_pinching = (gesture_res.gesture == "PINCH")
-                        executor.handle_pinch_drag(is_pinching=is_pinching, cursor_pos=cursor_tuple)
-                        if is_pinching:
-                            executed_this_frame = True
-                            executed_action = "DRAGGING" if executor.is_dragging else "PINCH_CLICK"
-                    else:
-                        # Release drag if another gesture took over
-                        if executor.is_dragging:
-                            executor.handle_pinch_drag(is_pinching=False)
-
-                        # Evaluate discrete or continuous command permission
-                        should_exec, action_to_run = stabilizer.should_execute_action(gesture_res, mapped_action)
-                        if should_exec and action_to_run:
-                            executor.execute_action(action_to_run, cursor_tuple)
-                            executed_this_frame = True
-                            executed_action = action_to_run
-
-                            if action_to_run == "PAUSE_CONTROLS":
-                                config.control_enabled = False
-            else:
-                # Release held mouse button if hand left camera frame
-                if executor and executor.is_dragging:
-                    executor.handle_pinch_drag(is_pinching=False)
+                landmarks_list = detections[0].landmarks
 
             # 2. Face anchor + Sign Language Recognition & Learning Evaluation
             face_box = tracker.detect_face(frame) if tracker else None

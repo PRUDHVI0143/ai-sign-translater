@@ -128,7 +128,6 @@ function createTray() {
       { type: 'separator' },
       { label: 'Turn Off Camera', click: () => postBackendAction('/api/camera/toggle', { enabled: false }) },
       { label: 'Turn On Camera', click: () => postBackendAction('/api/camera/toggle', { enabled: true }) },
-      { label: 'Pause Desktop Control', click: () => postBackendAction('/api/control/toggle', { enabled: false }) },
       { type: 'separator' },
       { label: 'Quit', click: () => app.quit() }
     ]);
