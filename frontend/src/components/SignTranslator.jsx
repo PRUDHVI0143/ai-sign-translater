@@ -34,7 +34,8 @@ export default function SignTranslator({
   const [sentence, setSentence] = useState('HELLO ');
   const [copied, setCopied] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
-  const [commitDelay, setCommitDelay] = useState(0.75); // Seconds to hold before commit
+  const [realtimeMode, setRealtimeMode] = useState(true);
+  const [commitDelay, setCommitDelay] = useState(0.4); // Faster 0.4s real-time commit
   const [holdProgress, setHoldProgress] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [selectedRefSign, setSelectedRefSign] = useState(null);
@@ -259,7 +260,9 @@ export default function SignTranslator({
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white mt-1">
-                {currentSign !== 'NONE' && currentSign !== 'UNKNOWN' ? signName : 'Waiting for Hand Sign...'}
+                {currentSign !== 'NONE' && currentSign !== 'UNKNOWN'
+                  ? `${signName}${language !== 'en-US' ? ` → ${translateSignKey(currentSign, language)}` : ''}`
+                  : 'Waiting for Hand Sign...'}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 {signData.description || 'Show an ASL handshape to translate in real-time'}
@@ -299,6 +302,22 @@ export default function SignTranslator({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                const next = !realtimeMode;
+                setRealtimeMode(next);
+                setCommitDelay(next ? 0.4 : 0.75);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                realtimeMode
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-slate-800 border-slate-700 text-slate-400'
+              }`}
+              title="Toggle fast real-time streaming commit (0.4s) vs deliberate hold (0.75s)"
+            >
+              {realtimeMode ? 'Real-Time: ON' : 'Real-Time: Hold'}
+            </button>
+
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}

@@ -89,6 +89,26 @@ const MULTI_STEP_SIGNS = {
   SAD: [
     { label: 'Step 1', caption: 'Open 5-hand at face', anchor: 'forehead', motion: 'down', fingerStates: { thumb: true, index: true, middle: true, ring: true, pinky: true } },
     { label: 'Step 2', caption: 'Slide downward slowly', anchor: 'chin', motion: 'down', fingerStates: { thumb: true, index: true, middle: true, ring: true, pinky: true } }
+  ],
+  WHITE: [
+    { label: 'Step 1', caption: '5-hand on chest', anchor: 'chest', motion: 'forward', fingerStates: { thumb: true, index: true, middle: true, ring: true, pinky: true } },
+    { label: 'Step 2', caption: 'Pull out into O-pinch', anchor: null, motion: 'forward', fingerStates: { thumb: false, index: false, middle: false, ring: false, pinky: false }, poseKey: 'O' }
+  ],
+  LEARN: [
+    { label: 'Step 1', caption: 'Open hand palm-up', anchor: 'palm', motion: 'up', fingerStates: { thumb: true, index: true, middle: true, ring: true, pinky: true } },
+    { label: 'Step 2', caption: 'Lift & close to forehead', anchor: 'forehead', motion: 'up', fingerStates: { thumb: false, index: false, middle: false, ring: false, pinky: false }, poseKey: 'O' }
+  ],
+  TEACHER: [
+    { label: 'Step 1', caption: 'Flat-O at forehead', anchor: 'forehead', motion: 'forward', fingerStates: { thumb: false, index: false, middle: false, ring: false, pinky: false }, poseKey: 'O' },
+    { label: 'Step 2', caption: 'Open B-hands downward', anchor: null, motion: 'down', fingerStates: { thumb: false, index: true, middle: true, ring: true, pinky: true }, poseKey: 'B' }
+  ],
+  TOMORROW: [
+    { label: 'Step 1', caption: 'A-fist near cheek', anchor: 'chin', motion: 'forward', fingerStates: { thumb: true, index: false, middle: false, ring: false, pinky: false }, poseKey: 'A' },
+    { label: 'Step 2', caption: 'Arc thumb forward', anchor: null, motion: 'forward', fingerStates: { thumb: true, index: false, middle: false, ring: false, pinky: false }, poseKey: 'A' }
+  ],
+  LATER: [
+    { label: 'Step 1', caption: 'Hold L-handshape', anchor: null, motion: 'forward', fingerStates: { thumb: true, index: true, middle: false, ring: false, pinky: false }, poseKey: 'L' },
+    { label: 'Step 2', caption: 'Pivot index forward', anchor: null, motion: 'forward', fingerStates: { thumb: true, index: true, middle: false, ring: false, pinky: false }, poseKey: 'L' }
   ]
 };
 
@@ -412,23 +432,26 @@ export default function SignHandDiagram({ signKey = 'A', fingerStates = {} }) {
         />
       )}
 
-      {/* Finger state pills */}
-      <div className="flex flex-wrap items-center justify-center gap-1 mt-2">
+      {/* Clear Palm Orientation & Finger Status Pills */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30">
+          {key === 'G' || key === 'H' ? 'Palm Sideways' : key === 'P' || key === 'Q' ? 'Palm Down' : key === 'PLEASE' || key === 'SORRY' ? 'Palm Inward' : 'Palm Forward'}
+        </span>
         {[
-          ['T', thumb, 'Thumb'],
-          ['I', index, 'Index'],
-          ['M', middle, 'Middle'],
-          ['R', ring, 'Ring'],
-          ['P', pinky, 'Pinky']
-        ].map(([label, isUp, full]) => (
+          ['Thumb', thumb],
+          ['Index', index],
+          ['Middle', middle],
+          ['Ring', ring],
+          ['Pinky', pinky]
+        ].map(([label, isUp]) => (
           <span
             key={label}
-            className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
               isUp
-                ? 'bg-emerald-600 border-emerald-600 text-white font-bold'
-                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500'
+                ? 'bg-emerald-600 border-emerald-600 text-white'
+                : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-400 line-through'
             }`}
-            title={`${full}: ${isUp ? 'Extended' : 'Curled'}`}
+            title={`${label}: ${isUp ? 'Extended' : 'Curled'}`}
           >
             {label}
           </span>

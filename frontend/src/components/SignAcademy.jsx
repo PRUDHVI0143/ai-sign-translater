@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { playSound } from '../utils/sound';
 import SignHandDiagram from './SignHandDiagram';
+import { analyzeBrowserSequence } from '../utils/browserSignEngine';
 
 const SPELLING_WORDS = ['HI', 'LOVE', 'HELP', 'YES', 'NO', 'FINE', 'BYE'];
 
@@ -25,6 +26,9 @@ export default function SignAcademy({
   learningData = {},
   dictionary = {},
   curriculum = [],
+  landmarks = [],
+  faceBox = null,
+  backendConnected = false,
   onSetTargetSign
 }) {
   const [selectedLessonIdx, setSelectedLessonIdx] = useState(0);
@@ -46,6 +50,58 @@ export default function SignAcademy({
   const [showHint, setShowHint] = useState(false);
   const [showVideo, setShowVideo] = useState(true);
   const [celebration, setCelebration] = useState(false);
+  const [isRecordingSeq, setIsRecordingSeq] = useState(false);
+  const [seqProgress, setSeqProgress] = useState(0);
+  const [seqResult, setSeqResult] = useState(null);
+  const seqFramesRef = useRef([]);
+
+  useEffect(() => {
+    if (!isRecordingSeq) return;
+    if (landmarks && landmarks.length >= 21) {
+      seqFramesRef.current.push({ landmarks, face_box: faceBox });
+    }
+  }, [landmarks, faceBox, isRecordingSeq]);
+
+  const startSequenceRecording = () => {
+    seqFramesRef.current = [];
+    setSeqResult(null);
+    setSeqProgress(0);
+    setIsRecordingSeq(true);
+    const start = Date.now();
+    const duration = 2500;
+    const interval = setInterval(async () => {
+      const elapsed = Date.now() - start;
+      setSeqProgress(Math.min(100, Math.round((elapsed / duration) * 100)));
+      if (elapsed >= duration) {
+        clearInterval(interval);
+        setIsRecordingSeq(false);
+        const recorded = seqFramesRef.current;
+        let result;
+        if (backendConnected) {
+          try {
+            const base = window.location.port === '5173' ? 'http://127.0.0.1:8000' : '';
+            const res = await fetch(`${base}/api/asl/analyze-sequence`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ target: currentSignKey, frames: recorded })
+            });
+            result = res.ok ? await res.json() : analyzeBrowserSequence(currentSignKey, recorded, dictionary);
+          } catch {
+            result = analyzeBrowserSequence(currentSignKey, recorded, dictionary);
+          }
+        } else {
+          result = analyzeBrowserSequence(currentSignKey, recorded, dictionary);
+        }
+        setSeqResult(result);
+        if (result?.passed) {
+          playSound('action');
+          setCompletedSigns((prev) => new Set(prev).add(currentSignKey));
+          setXp((prev) => prev + (activeLesson.xp_per_sign || 35));
+          setDailyCount((prev) => prev + 1);
+        }
+      }
+    }, 80);
+  };
   const [completedSigns, setCompletedSigns] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('gb_academy_completed') || '["A","E"]');
@@ -580,6 +636,57 @@ export default function SignAcademy({
 
           {/* Quick Sign Picker from Current Lesson */}
           <div className="mt-6 pt-4 border-t border-cyber-border/60">
+            {/* 2+ Step Video Record Analyzer */}
+            <div className="mb-4 p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800/80 border border-orange-200 dark:border-slate-700 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300 block">
+                    2+ Step Sign Video Analyzer
+                  </span>
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400">
+                    Record a 2.5s clip to verify Step 1 → Movement → Step 2
+                  </span>
+                </div>
+                <button
+                  onClick={startSequenceRecording}
+                  disabled={isRecordingSeq}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm ${
+                    isRecordingSeq
+                      ? 'bg-rose-600 text-white animate-pulse'
+                      : 'bg-orange-500 hover:bg-orange-600 text-white'
+                  }`}
+                >
+                  {isRecordingSeq ? `Recording ${seqProgress}%...` : 'Record 2.5s Clip'}
+                </button>
+              </div>
+              {isRecordingSeq && (
+                <div className="w-full h-1.5 rounded-full bg-orange-200 dark:bg-slate-700 overflow-hidden">
+                  <div className="h-full bg-orange-500 transition-all duration-75" style={{ width: `${seqProgress}%` }} />
+                </div>
+              )}
+              {seqResult && (
+                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`font-bold ${seqResult.passed ? 'text-emerald-700 dark:text-emerald-400' : 'text-orange-700 dark:text-orange-300'}`}>
+                      {seqResult.passed ? 'Verified Pass!' : 'Try Again'} ({seqResult.overall_score}%)
+                    </span>
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold">
+                      <span className={seqResult.step1_ok ? 'text-emerald-600' : 'text-rose-500'}>
+                        Step 1 {seqResult.step1_ok ? '✓' : '✗'}
+                      </span>
+                      <span className={seqResult.movement_ok ? 'text-emerald-600' : 'text-rose-500'}>
+                        Motion {seqResult.movement_ok ? '✓' : '✗'}
+                      </span>
+                      <span className={seqResult.step2_ok ? 'text-emerald-600' : 'text-rose-500'}>
+                        Step 2 {seqResult.step2_ok ? '✓' : '✗'}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">{seqResult.feedback}</p>
+                </div>
+              )}
+            </div>
+
             <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
               Signs in this lesson:
             </span>

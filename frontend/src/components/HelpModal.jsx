@@ -26,7 +26,7 @@ export default function HelpModal({ isOpen, onClose }) {
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             <h2 className="text-base font-bold text-slate-800 dark:text-white tracking-wide">
-              About GestureBridge — Sign Language Learning & Translator
+              About SignLingo — AI Sign Language Learning & Translator
             </h2>
           </div>
           <button

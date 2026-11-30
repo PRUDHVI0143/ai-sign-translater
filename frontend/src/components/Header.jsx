@@ -29,19 +29,21 @@ export default function Header({
       {/* Brand & Connection Status */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-100 via-green-50 to-orange-100 dark:from-emerald-900/50 dark:via-slate-800 dark:to-orange-900/40 border border-emerald-300 dark:border-emerald-500/40 flex items-center justify-center shadow-sm">
-            <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          </div>
+          <img
+            src="./signlingo-logo.png"
+            alt="SignLingo Logo"
+            className="h-10 w-auto object-contain rounded-lg bg-white px-1.5 py-0.5 border border-emerald-200 dark:border-slate-700 shadow-sm"
+          />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-800 dark:text-white flex items-center gap-1.5">
-                Gesture<span className="text-emerald-600 dark:text-emerald-400">Bridge</span>
+              <h1 className="text-lg font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-1.5">
+                Sign<span className="text-emerald-600 dark:text-emerald-400">Lingo</span>
               </h1>
               <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30">
-                Sign & Learn
+                Sign AI
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Sign Language Learning & Translator</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Real-Time Sign Translator & Learning Academy</p>
           </div>
         </div>
 

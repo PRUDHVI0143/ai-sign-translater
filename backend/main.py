@@ -244,6 +244,7 @@ async def video_processing_loop():
                 "fps": current_fps,
                 "is_synthetic": camera.is_synthetic if camera else False,
                 "camera_enabled": camera.running if camera else False,
+                "face_box": face_box,
                 "sign_translation": sign_res.to_dict() if sign_res else {
                     "sign": "NONE",
                     "confidence": 0.0,
@@ -616,6 +617,19 @@ def delete_custom_sign_endpoint(name: str):
         raise HTTPException(status_code=500, detail="Sign engine not ready")
     deleted = sign_engine.delete_custom_sign(name)
     return {"success": deleted, "custom_signs": sorted(list(sign_engine.custom_signs.keys()))}
+
+
+class SequenceAnalyzeRequest(BaseModel):
+    target: str
+    frames: List[Dict[str, Any]]
+
+
+@app.post("/api/asl/analyze-sequence")
+def analyze_sequence_endpoint(req: SequenceAnalyzeRequest):
+    """Analyzes a recorded 2+ step sign video clip (Step 1 -> movement -> Step 2)."""
+    if not sign_engine:
+        raise HTTPException(status_code=500, detail="Sign engine not ready")
+    return sign_engine.analyze_sequence(req.target, req.frames)
 
 
 # Mount frontend production build if available

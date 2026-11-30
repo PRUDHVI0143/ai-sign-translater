@@ -928,3 +928,72 @@ class SignLanguageEngine:
             learning_feedback=feedback,
             is_held_stable=is_held_stable
         )
+
+    def analyze_sequence(self, target: str, frames: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Verifies a recorded 2+ step sign clip (Step 1 pose -> movement/transition -> Step 2 pose).
+        Each item in frames has {"landmarks": [...], "face_box": {...}|None}.
+        """
+        key = (target or "THANK_YOU").upper()
+        valid_frames = [f for f in frames if f.get("landmarks") and len(f["landmarks"]) >= 21]
+        if len(valid_frames) < 4:
+            return {
+                "target": key,
+                "passed": False,
+                "overall_score": 0,
+                "step1_ok": False,
+                "movement_ok": False,
+                "step2_ok": False,
+                "feedback": "Not enough hand frames recorded. Keep your hand visible during recording."
+            }
+
+        mid = len(valid_frames) // 2
+        first_half = valid_frames[:mid]
+        second_half = valid_frames[mid:]
+
+        def best_match(chunk):
+            best = 0
+            for item in chunk:
+                lms = item["landmarks"]
+                fb = item.get("face_box")
+                feats = self._extract_features(lms)
+                sc, _ = self.classify_sign(feats, lms, face_box=fb)
+                score, _ = self.evaluate_learning(key, feats, sc, 0.9, landmarks=lms, face_box=fb)
+                if score > best:
+                    best = score
+            return best
+
+        step1_score = best_match(first_half)
+        step2_score = best_match(second_half)
+
+        # Measure wrist & index-tip displacement across the recorded clip
+        wrists = [(f["landmarks"][0].get("x", 0.5), f["landmarks"][0].get("y", 0.5)) for f in valid_frames]
+        tips = [(f["landmarks"][8].get("x", 0.5), f["landmarks"][8].get("y", 0.5)) for f in valid_frames]
+        wrist_span = math.hypot(max(p[0] for p in wrists) - min(p[0] for p in wrists), max(p[1] for p in wrists) - min(p[1] for p in wrists))
+        tip_span = math.hypot(max(p[0] for p in tips) - min(p[0] for p in tips), max(p[1] for p in tips) - min(p[1] for p in tips))
+        movement_ok = max(wrist_span, tip_span) >= 0.045
+
+        step1_ok = step1_score >= 65
+        step2_ok = step2_score >= 65
+        overall = int(round(0.4 * step1_score + 0.4 * step2_score + (20 if movement_ok else 5)))
+        overall = max(5, min(100, overall))
+        passed = step1_ok and step2_ok and overall >= 72
+
+        if passed:
+            fb_msg = f"Great 2-step execution for {key.replace('_', ' ')}! Step 1, movement, and Step 2 verified."
+        elif not step1_ok:
+            fb_msg = "Step 1 handshape/position was unclear at the start of the clip."
+        elif not movement_ok:
+            fb_msg = "Hand stayed too still — perform the full movement from Step 1 to Step 2."
+        else:
+            fb_msg = "Finish clearly in the Step 2 pose at the end of the clip."
+
+        return {
+            "target": key,
+            "passed": passed,
+            "overall_score": overall,
+            "step1_ok": step1_ok,
+            "movement_ok": movement_ok,
+            "step2_ok": step2_ok,
+            "feedback": fb_msg
+        }

@@ -206,21 +206,25 @@ class HandTracker:
                 gray = self._clahe.apply(gray)
             faces = self._face_cascade.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=4, minSize=(40, 40))
             if len(faces) > 0:
-                # Pick largest face
+                # Pick largest face and apply EMA smoothing to eliminate jitter
                 fx, fy, fw, fh = max(faces, key=lambda r: r[2] * r[3])
-                nx = fx / 320.0
-                ny = fy / 240.0
-                nw = fw / 320.0
-                nh = fh / 240.0
-                self._last_face_box = {
-                    "x": nx,
-                    "y": ny,
-                    "w": nw,
-                    "h": nh,
-                    "center_x": nx + nw * 0.5,
-                    "forehead_y": ny + nh * 0.22,
-                    "chin_y": ny + nh * 0.88,
+                raw = {
+                    "x": fx / 320.0,
+                    "y": fy / 240.0,
+                    "w": fw / 320.0,
+                    "h": fh / 240.0,
+                    "center_x": (fx + fw * 0.5) / 320.0,
+                    "forehead_y": (fy + fh * 0.22) / 240.0,
+                    "chin_y": (fy + fh * 0.88) / 240.0,
                 }
+                if self._last_face_box is None:
+                    self._last_face_box = raw
+                else:
+                    a = 0.35
+                    self._last_face_box = {
+                        k: a * raw[k] + (1.0 - a) * self._last_face_box[k]
+                        for k in raw
+                    }
                 return self._last_face_box
         except Exception:
             pass

@@ -182,3 +182,61 @@ export function evaluateBrowserLearning(target, signResult, dictionary = {}) {
     is_held_stable: false
   };
 }
+
+export function analyzeBrowserSequence(target, frames = [], dictionary = {}) {
+  const key = (target || 'THANK_YOU').toUpperCase();
+  const valid = frames.filter((f) => f?.landmarks && f.landmarks.length >= 21);
+  if (valid.length < 4) {
+    return {
+      target: key,
+      passed: false,
+      overall_score: 0,
+      step1_ok: false,
+      movement_ok: false,
+      step2_ok: false,
+      feedback: 'Not enough hand frames recorded. Keep your hand visible during recording.'
+    };
+  }
+
+  const mid = Math.floor(valid.length / 2);
+  const bestInChunk = (chunk) => {
+    let best = 0;
+    for (const item of chunk) {
+      const sr = classifyBrowserHand(item.landmarks, dictionary);
+      const lr = evaluateBrowserLearning(key, sr, dictionary);
+      if (lr.match_score > best) best = lr.match_score;
+    }
+    return best;
+  };
+
+  const s1 = bestInChunk(valid.slice(0, mid));
+  const s2 = bestInChunk(valid.slice(mid));
+  const wrists = valid.map((f) => f.landmarks[0]);
+  const tips = valid.map((f) => f.landmarks[8]);
+  const span = (pts) => {
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    return Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  };
+  const movementOk = Math.max(span(wrists), span(tips)) >= 0.045;
+  const step1Ok = s1 >= 65;
+  const step2Ok = s2 >= 65;
+  const overall = Math.max(5, Math.min(100, Math.round(0.4 * s1 + 0.4 * s2 + (movementOk ? 20 : 5))));
+  const passed = step1Ok && step2Ok && overall >= 72;
+
+  return {
+    target: key,
+    passed,
+    overall_score: overall,
+    step1_ok: step1Ok,
+    movement_ok: movementOk,
+    step2_ok: step2Ok,
+    feedback: passed
+      ? `Great 2-step execution for ${key.replace(/_/g, ' ')}!`
+      : !step1Ok
+      ? 'Step 1 handshape was unclear at the start.'
+      : !movementOk
+      ? 'Move your hand clearly from Step 1 to Step 2.'
+      : 'Finish clearly in the Step 2 pose.'
+  };
+}

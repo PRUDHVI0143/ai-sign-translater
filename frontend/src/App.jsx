@@ -373,6 +373,9 @@ export default function App() {
                 learningData={frameData.learning || {}}
                 dictionary={aslDictionary}
                 curriculum={curriculum}
+                landmarks={frameData.landmarks}
+                faceBox={frameData.face_box}
+                backendConnected={connected}
                 onSetTargetSign={handleSetTargetSign}
               />
             </div>

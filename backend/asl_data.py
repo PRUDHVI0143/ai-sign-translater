@@ -865,6 +865,141 @@ ASL_DICTIONARY: Dict[str, Dict[str, Any]] = {
         "finger_states": {"thumb": False, "index": True, "middle": False, "ring": False, "pinky": False},
         "difficulty": "Beginner"
     },
+    "RED": {
+        "label": "RED",
+        "category": "word",
+        "name": "Red",
+        "description": "Extend your index finger and brush downward gently from your chin/lower lip twice.",
+        "tips": ["Index finger extended", "Start near chin/lip", "Brush downward twice"],
+        "finger_states": {"thumb": False, "index": True, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "BLUE": {
+        "label": "BLUE",
+        "category": "word",
+        "name": "Blue",
+        "description": "Form a 'B' handshape (4 fingers together, thumb tucked) and twist your wrist side-to-side.",
+        "tips": ["4 fingers straight up together ('B')", "Thumb tucked across palm", "Twist wrist gently twice"],
+        "finger_states": {"thumb": False, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "GREEN": {
+        "label": "GREEN",
+        "category": "word",
+        "name": "Green",
+        "description": "Form a 'G' handshape (index and thumb horizontal) and shake your wrist slightly side-to-side.",
+        "tips": ["Index & thumb horizontal ('G')", "Other 3 fingers curled", "Gentle wrist twist"],
+        "finger_states": {"thumb": True, "index": True, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "YELLOW": {
+        "label": "YELLOW",
+        "category": "word",
+        "name": "Yellow",
+        "description": "Form a 'Y' handshape (thumb and pinky extended) and shake your wrist gently side-to-side.",
+        "tips": ["Thumb and pinky extended ('Y')", "Middle 3 fingers curled", "Twist wrist gently"],
+        "finger_states": {"thumb": True, "index": False, "middle": False, "ring": False, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "WHITE": {
+        "label": "WHITE",
+        "category": "word",
+        "name": "White",
+        "description": "Place an open 5-hand on your chest and pull forward while closing fingertips together into a flat-O.",
+        "tips": ["Start with open 5-hand at chest", "Pull forward closing into 'O'", "Smooth closing motion"],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "TODAY": {
+        "label": "TODAY",
+        "category": "word",
+        "name": "Today / Now",
+        "description": "Hold curved 'Y' or open hands palms-up in front of you and drop them slightly downward twice.",
+        "tips": ["Thumb & pinky out ('Y') or open palm", "Drop slightly downward twice", "Stay in neutral chest space"],
+        "finger_states": {"thumb": True, "index": False, "middle": False, "ring": False, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "TOMORROW": {
+        "label": "TOMORROW",
+        "category": "word",
+        "name": "Tomorrow",
+        "description": "Make an 'A' fist with thumb up near your cheek and arc your thumb forward.",
+        "tips": ["Closed fist with thumb upright ('A')", "Start near cheek/chin", "Arc forward smoothly"],
+        "finger_states": {"thumb": True, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "YESTERDAY": {
+        "label": "YESTERDAY",
+        "category": "word",
+        "name": "Yesterday",
+        "description": "Make an 'A' or 'Y' handshape and touch your thumb tip to your cheek, then arc backward toward your ear.",
+        "tips": ["Thumb extended upright ('A' or 'Y')", "Touch near cheek", "Arc backward toward ear"],
+        "finger_states": {"thumb": True, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "NOW": {
+        "label": "NOW",
+        "category": "word",
+        "name": "Now",
+        "description": "Hold open/bent hands palms-up and lower them crisply once in front of your waist.",
+        "tips": ["Open 5-hand or Y-hand", "Single crisp downward drop", "Palm facing upward"],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "LATER": {
+        "label": "LATER",
+        "category": "word",
+        "name": "Later",
+        "description": "Form an 'L' handshape (thumb & index at 90°) and pivot your index finger forward.",
+        "tips": ["Make clear 'L' handshape", "Pivot index forward smoothly", "Other 3 fingers curled"],
+        "finger_states": {"thumb": True, "index": True, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "LEARN": {
+        "label": "LEARN",
+        "category": "word",
+        "name": "Learn",
+        "description": "Start with an open 5-hand, close fingertips together as you lift the hand up toward your forehead.",
+        "tips": ["Open hand scooping upward", "Close into flat-O near forehead", "Smooth upward motion"],
+        "finger_states": {"thumb": True, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "WORK": {
+        "label": "WORK",
+        "category": "word",
+        "name": "Work",
+        "description": "Make 'S' fists and tap the wrist/base of your dominant fist onto the back of your other fist twice.",
+        "tips": ["Closed 'S' fist", "Tap downward twice", "Steady wrist motion"],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "BOOK": {
+        "label": "BOOK",
+        "category": "word",
+        "name": "Book",
+        "description": "Press flat 'B' palms together and open them outward like opening a book.",
+        "tips": ["Flat open palms ('B' shape)", "Open outward from pinky side", "Keep fingers straight"],
+        "finger_states": {"thumb": False, "index": True, "middle": True, "ring": True, "pinky": True},
+        "difficulty": "Beginner"
+    },
+    "NAME": {
+        "label": "NAME",
+        "category": "word",
+        "name": "Name",
+        "description": "Form 'H' handshape (index and middle horizontal) and tap them together twice.",
+        "tips": ["Index & middle horizontal ('H')", "Tap twice in neutral space", "Ring and pinky curled"],
+        "finger_states": {"thumb": False, "index": True, "middle": True, "ring": False, "pinky": False},
+        "difficulty": "Beginner"
+    },
+    "TEACHER": {
+        "label": "TEACHER",
+        "category": "word",
+        "name": "Teacher",
+        "description": "Start with flat-O fingertips near your forehead, move forward, then open into flat 'B' hands moving down.",
+        "tips": ["Step 1: Flat-O near forehead", "Step 2: Open hands moving down", "Two-part person sign"],
+        "finger_states": {"thumb": False, "index": False, "middle": False, "ring": False, "pinky": False},
+        "difficulty": "Intermediate"
+    },
     "PLEASE": {
         "label": "PLEASE",
         "category": "word",
@@ -1059,6 +1194,45 @@ CURRICULUM: List[Dict[str, Any]] = [
         "signs": ["WHO", "WHAT", "WHERE", "HOW_ARE_YOU", "YES"],
         "level": "Beginner",
         "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_colors",
+        "title": "Colors: Red, Blue, Green & Yellow",
+        "subtitle": "Describe everyday colors in ASL",
+        "description": "Practice colorful signs using fingerspelling handshapes + movement: Red, Blue, Green, Yellow, and White.",
+        "signs": ["RED", "BLUE", "GREEN", "YELLOW", "WHITE"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_time",
+        "title": "Days & Time: Today, Tomorrow & Now",
+        "subtitle": "Talk about past, present, and future",
+        "description": "Learn essential time signs using forward/backward timeline arcs: Today, Tomorrow, Yesterday, Now, and Later.",
+        "signs": ["TODAY", "TOMORROW", "YESTERDAY", "NOW", "LATER"],
+        "level": "Beginner",
+        "xp_per_sign": 40,
+        "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
+        "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
+        "video_title": "25 Basic ASL Signs For Beginners",
+        "video_author": "Learn How to Sign"
+    },
+    {
+        "id": "lesson_school_work",
+        "title": "School & Work: Learn, Book & Name",
+        "subtitle": "Everyday study and workplace vocabulary",
+        "description": "Master practical study & work signs: Learn, Work, Book, Name, and Teacher.",
+        "signs": ["LEARN", "WORK", "BOOK", "NAME", "TEACHER"],
+        "level": "Beginner",
+        "xp_per_sign": 45,
         "video_url": "https://www.youtube.com/embed/0FcwzMq4iWg",
         "external_url": "https://www.youtube.com/watch?v=0FcwzMq4iWg",
         "video_title": "25 Basic ASL Signs For Beginners",
