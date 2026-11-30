@@ -116,6 +116,7 @@ export default function SignTranslator({
 
   const lastCommittedSignRef = useRef(null);
   const holdStartRef = useRef(null);
+  const dropGraceRef = useRef(null);
   const currentSign = signData.sign || 'NONE';
   const confidence = signData.confidence || 0;
   const signName = signData.name || currentSign;
@@ -146,16 +147,18 @@ export default function SignTranslator({
     }
   };
 
-  // Commit Sign into the Sentence Builder with progress timer
+  // Commit Sign into the Sentence Builder with progress timer & 180ms anti-flicker grace
   useEffect(() => {
-    // Ignore invalid or empty signs
-    if (currentSign === 'NONE' || currentSign === 'UNKNOWN' || confidence < 0.65) {
-      holdStartRef.current = null;
-      setHoldProgress(0);
+    const now = performance.now();
+    if (currentSign === 'NONE' || currentSign === 'UNKNOWN' || confidence < 0.62) {
+      if (!dropGraceRef.current) dropGraceRef.current = now;
+      if (now - dropGraceRef.current > 180) {
+        holdStartRef.current = null;
+        setHoldProgress(0);
+      }
       return;
     }
-
-    const now = performance.now();
+    dropGraceRef.current = null;
 
     // Reset hold start if sign changed
     if (currentSign !== lastCommittedSignRef.current) {
