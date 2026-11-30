@@ -5,6 +5,7 @@ import HelpModal from './components/HelpModal';
 import SignTranslator from './components/SignTranslator';
 import SignAcademy from './components/SignAcademy';
 import SignBridge from './components/SignBridge';
+import MobileBottomNav from './components/MobileBottomNav';
 import { playSound } from './utils/sound';
 import aslData from './data/aslData.json';
 import { classifyBrowserHand, evaluateBrowserLearning } from './utils/browserSignEngine';
@@ -14,7 +15,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('translator'); // 'translator' | 'academy' | 'bridge'
   const [connected, setConnected] = useState(false);
   const [browserCameraActive, setBrowserCameraActive] = useState(false);
+  const [browserLoading, setBrowserLoading] = useState(false);
   const [browserStatus, setBrowserStatus] = useState('');
+  const [cameraError, setCameraError] = useState('');
   const [frameData, setFrameData] = useState({
     image: '',
     landmarks: [],
@@ -150,21 +153,29 @@ export default function App() {
       browserStreamRef.current = null;
     }
     setBrowserCameraActive(false);
+    setBrowserLoading(false);
     setBrowserStatus('');
   }, []);
 
   const startBrowserCamera = useCallback(async () => {
     try {
       stopBrowserCamera();
-      setBrowserStatus('Starting browser camera...');
-      const media = await navigator.mediaDevices.getUserMedia({ video: true });
+      setCameraError('');
+      setBrowserLoading(true);
+      setBrowserStatus('Starting camera...');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API is not supported in this browser.');
+      }
+      const media = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' }
+      });
       browserStreamRef.current = media;
       setBrowserCameraActive(true);
       setTimeout(() => {
         if (browserVideoRef.current) browserVideoRef.current.srcObject = media;
       }, 60);
 
-      setBrowserStatus('Loading MediaPipe Hand model...');
+      setBrowserStatus('Loading hand tracking model...');
       if (!browserLandmarkerRef.current) {
         const vision = await import(
           /* @vite-ignore */
@@ -184,7 +195,8 @@ export default function App() {
         });
       }
 
-      setBrowserStatus('Browser AI Camera Active');
+      setBrowserLoading(false);
+      setBrowserStatus('Camera live');
       let lastFpsTime = performance.now();
       let frames = 0;
 
@@ -234,7 +246,19 @@ export default function App() {
       browserRafRef.current = requestAnimationFrame(loop);
     } catch (e) {
       setBrowserCameraActive(false);
-      setBrowserStatus(`Camera error: ${e?.message || 'Permission denied'}`);
+      setBrowserLoading(false);
+      setBrowserStatus('');
+      const errName = e?.name || '';
+      const errMsg = e?.message || '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setCameraError('Camera permission was denied. Please allow camera access in your browser settings and try again.');
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        setCameraError('No camera was found on this device. Connect a webcam or switch to a device with a camera.');
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError' || errMsg.toLowerCase().includes('in use')) {
+        setCameraError('Your camera is currently in use by another app or tab. Close it and tap Retry camera.');
+      } else {
+        setCameraError(errMsg || 'Unable to start camera. Please check permissions and try again.');
+      }
     }
   }, [aslDictionary, stopBrowserCamera]);
 
@@ -306,11 +330,11 @@ export default function App() {
         onOpenHelp={() => setIsHelpOpen(true)}
       />
 
-      <main className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-3 sm:p-6 pb-24 lg:pb-6 max-w-7xl mx-auto w-full">
         {/* TAB 1: SIGN TRANSLATOR */}
         {activeTab === 'translator' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-            <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div className="lg:col-span-6 flex flex-col gap-4">
               <VideoFeed
                 frameImage={frameData.image}
                 landmarks={frameData.landmarks}
@@ -324,22 +348,18 @@ export default function App() {
                 browserCameraActive={browserCameraActive}
                 browserVideoRef={browserVideoRef}
                 browserStatus={browserStatus}
+                cameraLoading={browserLoading}
+                cameraError={cameraError}
                 onToggleCamera={handleToggleCamera}
               />
-
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-cyber-card border border-cyber-border text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm">
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
-                  Sign recognition active: hold sign steady for ~2.5s to auto-commit
-                </span>
-                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">ASL A–Z, 1–10 & Phrases</span>
-              </div>
             </div>
 
             <div className="lg:col-span-6">
               <SignTranslator
                 signData={frameData.sign_translation || {}}
                 dictionary={aslDictionary}
+                fps={frameData.fps}
+                cameraLive={effectiveCameraOn}
                 onSelectSign={(signKey) => console.log('Selected sign:', signKey)}
               />
             </div>
@@ -348,11 +368,12 @@ export default function App() {
 
         {/* TAB 2: LEARNING ACADEMY */}
         {activeTab === 'academy' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
             <div className="lg:col-span-5 flex flex-col gap-4">
               <div className="lg:sticky lg:top-20">
                 <VideoFeed
                   frameImage={frameData.image}
+                  landmarks={frameData.landmarks}
                   gesture={frameData.sign_translation?.name || frameData.gesture}
                   confidence={frameData.learning?.match_score ? frameData.learning.match_score / 100 : 0}
                   action={frameData.learning?.is_held_stable ? 'PERFECT HOLD!' : `TARGET: ${frameData.learning?.target || 'A'}`}
@@ -363,16 +384,18 @@ export default function App() {
                   browserCameraActive={browserCameraActive}
                   browserVideoRef={browserVideoRef}
                   browserStatus={browserStatus}
+                  cameraLoading={browserLoading}
+                  cameraError={cameraError}
                   onToggleCamera={handleToggleCamera}
                 />
 
                 <div className="mt-3 p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-emerald-200 dark:border-cyber-border text-xs text-slate-700 dark:text-slate-300 shadow-sm">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-emerald-700 dark:text-cyan-300">AI Practice Coach</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">AI Practice Coach</span>
                     <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{frameData.learning?.match_score || 0}% match</span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Position your hand in the video box and mimic the target handshape shown on the right.
+                    Position your hand in the video box and mimic the target handshape.
                   </p>
                 </div>
               </div>
@@ -386,6 +409,8 @@ export default function App() {
                 landmarks={frameData.landmarks}
                 faceBox={frameData.face_box}
                 backendConnected={connected}
+                cameraEnabled={effectiveCameraOn}
+                onToggleCamera={handleToggleCamera}
                 onSetTargetSign={handleSetTargetSign}
               />
             </div>
@@ -406,6 +431,7 @@ export default function App() {
         )}
       </main>
 
+      <MobileBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
       <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
     </div>
   );

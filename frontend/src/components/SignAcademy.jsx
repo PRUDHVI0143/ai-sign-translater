@@ -29,6 +29,8 @@ export default function SignAcademy({
   landmarks = [],
   faceBox = null,
   backendConnected = false,
+  cameraEnabled = false,
+  onToggleCamera,
   onSetTargetSign
 }) {
   const [selectedLessonIdx, setSelectedLessonIdx] = useState(0);
@@ -246,6 +248,42 @@ export default function SignAcademy({
       const prevSigns = curriculum[prevIdx]?.signs || [];
       setSelectedSignIdx(Math.max(0, prevSigns.length - 1));
       setShowVideo(curriculum[prevIdx]?.id === 'lesson_tutorial');
+    }
+  };
+
+  const alphabetPickerLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+  const handleSelectAlphabetLetter = (letter) => {
+    setCelebration(false);
+    setQuizMode(false);
+    setSpellingMode(false);
+    for (let li = 0; li < curriculum.length; li++) {
+      const si = (curriculum[li]?.signs || []).indexOf(letter);
+      if (si !== -1) {
+        setSelectedLessonIdx(li);
+        setSelectedSignIdx(si);
+        setShowVideo(curriculum[li]?.id === 'lesson_tutorial');
+        return;
+      }
+    }
+    if (onSetTargetSign) onSetTargetSign(letter);
+  };
+
+  const handleAlphabetKeyDown = (e, idx) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = alphabetPickerLetters[(idx + 1) % alphabetPickerLetters.length];
+      handleSelectAlphabetLetter(next);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = alphabetPickerLetters[(idx - 1 + alphabetPickerLetters.length) % alphabetPickerLetters.length];
+      handleSelectAlphabetLetter(prev);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      handleSelectAlphabetLetter('A');
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      handleSelectAlphabetLetter('Z');
     }
   };
 
@@ -507,10 +545,54 @@ export default function SignAcademy({
         </div>
       )}
 
+      {/* Swipeable, Keyboard-Accessible A–Z Picker */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
+            A–Z Letter Picker
+          </span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Swipe or use arrow keys
+          </span>
+        </div>
+        <div
+          role="listbox"
+          aria-label="ASL Alphabet A to Z picker"
+          className="flex items-center gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory scroll-smooth"
+        >
+          {alphabetPickerLetters.map((letter, idx) => {
+            const isSelected = currentSignKey === letter;
+            const isMastered = completedSigns.has(letter);
+            return (
+              <button
+                key={letter}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => handleSelectAlphabetLetter(letter)}
+                onKeyDown={(e) => handleAlphabetKeyDown(e, idx)}
+                className={`snap-start min-w-[44px] min-h-[44px] px-3 rounded-xl font-mono font-bold text-sm border flex flex-col items-center justify-center shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  isSelected
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/40'
+                    : isMastered
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100'
+                    : 'bg-white dark:bg-slate-800 border-emerald-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-700'
+                }`}
+              >
+                <span>{letter}</span>
+                {isMastered && (
+                  <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-emerald-500'}`} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Target Sign Focus Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Left Column: Target Sign Card & Guidance */}
-        <div className="lg:col-span-7 rounded-2xl bg-cyber-card border border-cyber-border p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-2xl bg-cyber-card border border-cyber-border p-4 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
           {/* Success Celebration Overlay */}
           {celebration && (
             <div className="absolute inset-0 bg-cyber-dark/95 backdrop-blur-md z-20 flex flex-col items-center justify-center gap-3 animate-fadeIn">
@@ -586,6 +668,24 @@ export default function SignAcademy({
                   fingerStates={signInfo.finger_states || {}}
                 />
               )}
+            </div>
+
+            {/* Primary Start Practice CTA */}
+            <div className="my-3 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!cameraEnabled && onToggleCamera) {
+                    onToggleCamera();
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+                className="min-h-[44px] flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <Target className="w-4 h-4" />
+                <span>{cameraEnabled ? 'Practice active — hold sign in camera' : 'Start practice'}</span>
+              </button>
             </div>
 
             {/* Guided Instructions vs Hidden Quiz */}

@@ -57,11 +57,11 @@ export default function Header({
         </div>
       </div>
 
-      {/* Primary 3-Tab Navigation: Sign Translator, Learning Academy, Sign Bridge */}
-      <nav className="order-3 lg:order-2 w-full lg:w-auto flex items-center p-1 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 shadow-inner overflow-x-auto">
+      {/* Primary 3-Tab Navigation (Desktop; mobile uses MobileBottomNav) */}
+      <nav aria-label="Primary Navigation" className="hidden lg:flex items-center p-1 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 shadow-inner">
         <button
           onClick={() => onTabChange('translator')}
-          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
             activeTab === 'translator'
               ? 'bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -73,7 +73,7 @@ export default function Header({
 
         <button
           onClick={() => onTabChange('academy')}
-          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
             activeTab === 'academy'
               ? 'bg-white dark:bg-slate-900 border border-orange-300 dark:border-orange-500/50 text-orange-700 dark:text-orange-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-orange-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -85,7 +85,7 @@ export default function Header({
 
         <button
           onClick={() => onTabChange('bridge')}
-          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
             activeTab === 'bridge'
               ? 'bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -96,46 +96,46 @@ export default function Header({
         </button>
       </nav>
 
-      {/* Camera, Theme & Help Controls */}
-      <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2.5">
+      {/* Camera (Desktop), Theme & Help Controls */}
+      <div className="flex items-center gap-2">
         <button
           onClick={onToggleCamera}
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs transition-all border ${
+          className={`hidden lg:flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl font-semibold text-xs transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
             cameraEnabled
               ? 'bg-emerald-50 dark:bg-emerald-500/15 hover:bg-orange-50 dark:hover:bg-rose-500/20 text-emerald-700 dark:text-emerald-300 hover:text-orange-700 dark:hover:text-rose-300 border-emerald-300 dark:border-emerald-500/40'
               : 'bg-orange-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-orange-800 dark:text-slate-300 border-orange-300 dark:border-slate-700'
           }`}
-          title={cameraEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+          title={cameraEnabled ? 'Stop camera' : 'Start camera'}
         >
           {cameraEnabled ? (
             <>
-              <Video className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Turn Off Camera</span>
-              <span className="sm:hidden">Cam Off</span>
+              <Video className="w-4 h-4" />
+              <span>Stop camera</span>
             </>
           ) : (
             <>
-              <VideoOff className="w-3.5 h-3.5 text-orange-600 dark:text-rose-400" />
-              <span className="hidden sm:inline">Turn On Camera</span>
-              <span className="sm:hidden">Cam On</span>
+              <VideoOff className="w-4 h-4 text-orange-600 dark:text-rose-400" />
+              <span>Start camera</span>
             </>
           )}
         </button>
 
         <button
           onClick={onToggleTheme}
-          className="p-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-700 border border-orange-200 dark:border-slate-700 text-orange-600 dark:text-amber-300 transition-all"
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
         </button>
 
         <button
           onClick={onOpenHelp}
-          className="p-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white transition-all"
+          aria-label="Sign Guide & Info"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           title="Sign Guide & Info"
         >
-          <HelpCircle className="w-4 h-4" />
+          <HelpCircle className="w-5 h-5" />
         </button>
       </div>
     </header>

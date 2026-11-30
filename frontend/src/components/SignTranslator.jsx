@@ -15,7 +15,9 @@ import {
   Sliders,
   Hand,
   Download,
-  X
+  X,
+  ChevronDown,
+  Activity
 } from 'lucide-react';
 import { playSound } from '../utils/sound';
 import { LOCALES, translateSignKey } from '../utils/translations';
@@ -29,9 +31,11 @@ const SUGGESTION_WORDS = [
 export default function SignTranslator({
   signData = {},
   dictionary = {},
+  fps = 0,
+  cameraLive = false,
   onSelectSign
 }) {
-  const [sentence, setSentence] = useState('HELLO ');
+  const [sentence, setSentence] = useState('');
   const [copied, setCopied] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [commitDelay, setCommitDelay] = useState(2.5); // 2.5s steady hold before taking sign
@@ -42,6 +46,8 @@ export default function SignTranslator({
   const [customStatus, setCustomStatus] = useState('');
   const [customSigns, setCustomSigns] = useState([]);
   const [language, setLanguage] = useState('en-US');
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [showMoreTools, setShowMoreTools] = useState(false);
 
   const apiBase = window.location.port === '5173' ? 'http://127.0.0.1:8000' : '';
 
@@ -250,76 +256,78 @@ export default function SignTranslator({
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Real-Time Detection Spotlight Card */}
-      <div className="rounded-2xl bg-cyber-card/90 border border-cyber-border p-4 sm:p-5 backdrop-blur-md relative overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500/20 via-cyber-neon/15 to-cyan-500/20 border border-cyber-neon/40 flex items-center justify-center shadow-lg shadow-cyber-neon/15">
-              <span className="text-3xl font-extrabold text-white tracking-wider font-mono">
-                {currentSign !== 'NONE' && currentSign !== 'UNKNOWN'
-                  ? currentSign.length === 1 ? currentSign : '🤟'
-                  : '—'}
-              </span>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-cyber-neon/15 text-cyber-neon border border-cyber-neon/30">
-                  {category}
-                </span>
-                <span className="text-xs text-slate-400 font-mono">
-                  Confidence: {Math.round(confidence * 100)}%
+      {/* Live Detection & Hold Steady Card (shown when camera is live, directly below preview on mobile) */}
+      {cameraLive && (
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 p-4 sm:p-5 shadow-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 flex items-center justify-center shrink-0">
+                <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-wider font-mono">
+                  {currentSign !== 'NONE' && currentSign !== 'UNKNOWN'
+                    ? currentSign.length === 1 ? currentSign : '🤟'
+                    : '—'}
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-white mt-1">
-                {currentSign !== 'NONE' && currentSign !== 'UNKNOWN'
-                  ? `${signName}${language !== 'en-US' ? ` → ${translateSignKey(currentSign, language)}` : ''}`
-                  : 'Waiting for Hand Sign...'}
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {signData.description || 'Show an ASL handshape to translate in real-time'}
-              </p>
-            </div>
-          </div>
 
-          {/* Letter Commit Progress Bar */}
-          <div className="w-full md:w-64 bg-slate-900/80 rounded-xl p-3 border border-cyber-border/70 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-medium flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-cyber-neon" />
-                Auto-Commit Hold
+              <div className="min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                  {category}
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 mt-1 truncate">
+                  {currentSign !== 'NONE' && currentSign !== 'UNKNOWN'
+                    ? `${signName}${language !== 'en-US' ? ` → ${translateSignKey(currentSign, language)}` : ''}`
+                    : 'Waiting for hand sign...'}
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2">
+                  {signData.description || 'Show an ASL handshape to translate in real time.'}
+                </p>
+              </div>
+            </div>
+
+            {/* Hold Steady Progress Bar */}
+            <div className="w-full sm:w-60 bg-emerald-50/70 dark:bg-slate-800/80 rounded-xl p-3 border border-emerald-200/80 dark:border-slate-700 flex flex-col gap-1.5 shrink-0">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-700 dark:text-slate-200 font-semibold flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  Hold steady
+                </span>
+                <span className="text-emerald-700 dark:text-emerald-300 font-mono font-bold">{holdProgress}%</span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-emerald-100 dark:bg-slate-900 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 dark:bg-emerald-400 transition-all duration-75 rounded-full"
+                  style={{ width: `${holdProgress}%` }}
+                />
+              </div>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400 text-right">
+                Hold steady for {commitDelay.toFixed(1)}s
               </span>
-              <span className="text-cyber-neon font-mono font-bold">{holdProgress}%</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden relative">
-              <div
-                className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-75 rounded-full"
-                style={{ width: `${holdProgress}%` }}
-              />
-            </div>
-            <span className="text-[10px] text-slate-500 text-right">Hold steady for {commitDelay}s to append</span>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Sentence / Phrase Builder */}
-      <div className="rounded-2xl bg-cyber-card border border-cyber-border p-4 sm:p-6 shadow-2xl relative">
+      {/* Translation Card */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 p-4 sm:p-6 shadow-lg relative">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-slate-200 tracking-wide uppercase flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-cyber-cyan shrink-0" />
-              Translated Sentence Builder
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-wide uppercase flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              Translation
             </h3>
-            <span className="text-xs text-slate-500 whitespace-nowrap">({sentence.trim().length} chars)</span>
+            {sentence.trim().length > 0 && (
+              <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                ({sentence.trim().length} chars)
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <select
+              aria-label="Hold duration"
               value={commitDelay}
               onChange={(e) => setCommitDelay(Number(e.target.value))}
-              className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="How long to hold a hand sign before taking it"
             >
               <option value={2.0}>Hold: 2.0s</option>
@@ -328,9 +336,10 @@ export default function SignTranslator({
             </select>
 
             <select
+              aria-label="Output language"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Output language"
             >
               {LOCALES.map((l) => (
@@ -341,41 +350,42 @@ export default function SignTranslator({
             </select>
 
             <button
+              type="button"
               onClick={() => setAutoSpeak(!autoSpeak)}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
+              className={`min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 autoSpeak
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
               }`}
               title="Automatically speak translated words"
             >
-              {autoSpeak ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               <span>Auto-Speak</span>
             </button>
           </div>
         </div>
 
-        {/* Text Area Output Box */}
-        <div className="relative min-h-[110px] p-4 rounded-xl bg-slate-950/70 border border-cyber-border/80 text-xl font-medium text-emerald-300 tracking-wide flex items-start break-words shadow-inner">
-          {sentence ? (
+        {/* Translation Output Box */}
+        <div className="relative min-h-[112px] p-4 rounded-xl bg-emerald-50/60 dark:bg-slate-950/70 border border-emerald-200/80 dark:border-slate-800 text-lg sm:text-xl font-semibold text-slate-900 dark:text-emerald-300 tracking-wide flex items-start break-words">
+          {sentence.trim() ? (
             <span className="whitespace-pre-wrap">{sentence}</span>
           ) : (
-            <span className="text-slate-600 italic text-base">
-              Translated text will appear here letter by letter or word by word...
+            <span className="text-slate-500 dark:text-slate-400 font-normal text-sm sm:text-base">
+              Your translation will appear here.
             </span>
           )}
-          <span className="inline-block w-2.5 h-6 bg-cyber-neon/80 ml-1 animate-pulse rounded-sm" />
         </div>
 
         {/* Smart Word Auto-Complete Suggestions */}
         {wordSuggestions.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-[11px] font-semibold text-slate-400">Suggestions:</span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Suggestions:</span>
             {wordSuggestions.map((w) => (
               <button
                 key={w}
+                type="button"
                 onClick={() => applySuggestion(w)}
-                className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-600 dark:text-emerald-300 transition-all"
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 {w}
               </button>
@@ -383,123 +393,174 @@ export default function SignTranslator({
           </div>
         )}
 
-        {/* Action Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mt-4 pt-4 border-t border-cyber-border/60">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Speak TTS Button */}
-            <button
-              onClick={() => speakText(sentence)}
-              disabled={!sentence.trim() || speaking}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                speaking
-                  ? 'bg-cyan-500/30 border-cyan-400 text-cyan-200 animate-pulse'
-                  : 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border-emerald-500/40 hover:border-emerald-400 text-white shadow-lg shadow-emerald-500/10'
-              }`}
-            >
-              <Volume2 className="w-4 h-4 text-emerald-400" />
-              <span>{speaking ? 'Speaking...' : 'Speak Aloud (TTS)'}</span>
-            </button>
+        {/* Primary Output Actions: Read aloud & Copy */}
+        <div className="grid grid-cols-2 gap-2.5 mt-4">
+          <button
+            type="button"
+            onClick={() => speakText(sentence)}
+            disabled={!sentence.trim() || speaking}
+            className={`min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed ${
+              speaking
+                ? 'bg-emerald-700 border-emerald-700 text-white animate-pulse'
+                : 'bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white shadow-sm'
+            }`}
+          >
+            <Volume2 className="w-4 h-4" />
+            <span>{speaking ? 'Speaking...' : 'Read aloud'}</span>
+          </button>
 
-            {/* Copy Button */}
-            <button
-              onClick={handleCopy}
-              disabled={!sentence.trim()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyber-border text-xs text-slate-300 hover:text-white transition-all"
-            >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Copied!' : 'Copy Text'}</span>
-            </button>
-
-            {/* Export TXT Button */}
-            <button
-              onClick={handleExportTxt}
-              disabled={!sentence.trim()}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyber-border text-xs text-slate-300 hover:text-white transition-all disabled:opacity-40"
-              title="Download transcript as .txt"
-            >
-              <Download className="w-4 h-4 text-cyan-400" />
-              <span>Export .txt</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Space Button */}
-            <button
-              onClick={handleSpace}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-cyber-border text-xs text-slate-200 hover:text-white transition-all"
-              title="Add a space (or hold open palm)"
-            >
-              <Space className="w-4 h-4 text-slate-400" />
-              <span>Space</span>
-            </button>
-
-            {/* Backspace Button */}
-            <button
-              onClick={handleBackspace}
-              disabled={!sentence}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-cyber-border text-xs text-slate-200 hover:text-white transition-all disabled:opacity-40"
-              title="Delete last letter"
-            >
-              <Delete className="w-4 h-4 text-rose-400" />
-              <span>Backspace</span>
-            </button>
-
-            {/* Clear Button */}
-            <button
-              onClick={handleClear}
-              disabled={!sentence}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs text-rose-300 transition-all disabled:opacity-40"
-              title="Clear all text"
-            >
-              <Trash2 className="w-4 h-4" />
-              <span>Clear</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopy}
+            disabled={!sentence.trim()}
+            className="min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50/80 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-slate-100 transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {copied ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
+            <span>{copied ? 'Copied!' : 'Copy'}</span>
+          </button>
         </div>
 
-        {/* Custom Sign Trainer Mini-Bar */}
-        <div className="mt-4 pt-4 border-t border-cyber-border/60 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-            <input
-              type="text"
-              value={customSignName}
-              onChange={(e) => setCustomSignName(e.target.value)}
-              placeholder="Teach custom sign (e.g. WATER)"
-              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyber-border text-xs text-white flex-1"
-            />
-            <button
-              onClick={handleSaveCustomSign}
-              disabled={!customSignName.trim()}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40"
-            >
-              Save Current Hand
-            </button>
-          </div>
-          {customStatus && (
-            <span className="text-xs text-emerald-500 font-medium">{customStatus}</span>
-          )}
-          {customSigns.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] text-slate-400">Saved:</span>
-              {customSigns.map((cs) => (
-                <span key={cs} className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 text-orange-600 dark:text-orange-300">
-                  {cs}
-                  <button
-                    onClick={() => handleDeleteCustomSign(cs)}
-                    className="hover:text-rose-500"
-                    title={`Delete ${cs}`}
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
+        {/* Editing Controls (Space, Backspace, Clear) */}
+        <div className="grid grid-cols-3 gap-2 mt-2.5">
+          <button
+            type="button"
+            onClick={handleSpace}
+            disabled={!sentence.trim()}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Space className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <span>Space</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleBackspace}
+            disabled={!sentence}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-orange-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Delete className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+            <span>Backspace</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleClear}
+            disabled={!sentence}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-rose-700 dark:text-rose-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Clear</span>
+          </button>
+        </div>
+
+        {/* Secondary Tools & Optional Diagnostics Toggles */}
+        <div className="mt-4 pt-3 border-t border-emerald-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMoreTools(!showMoreTools)}
+            aria-expanded={showMoreTools}
+            className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Export & Custom signs</span>
+            <ChevronDown className={`w-4 h-4 transition-transform ${showMoreTools ? 'rotate-180' : ''}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowDiagnostics(!showDiagnostics)}
+            aria-expanded={showDiagnostics}
+            className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Activity className="w-4 h-4 text-orange-500 dark:text-orange-400" />
+            <span>Diagnostics</span>
+            <ChevronDown className={`w-4 h-4 transition-transform ${showDiagnostics ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+
+        {/* Collapsible Secondary Tools: Export & Teach Custom Sign */}
+        {showMoreTools && (
+          <div className="mt-3 p-3.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800/60 border border-emerald-200/80 dark:border-slate-700 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Transcript Export</span>
+              <button
+                type="button"
+                onClick={handleExportTxt}
+                disabled={!sentence.trim()}
+                className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Export .txt</span>
+              </button>
             </div>
-          )}
-        </div>
+
+            <div className="pt-3 border-t border-emerald-200/70 dark:border-slate-700 space-y-2">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 block">
+                Teach a custom sign
+              </label>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input
+                  type="text"
+                  value={customSignName}
+                  onChange={(e) => setCustomSignName(e.target.value)}
+                  placeholder="Sign name (e.g. WATER)"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveCustomSign}
+                  disabled={!customSignName.trim()}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  Save Current Hand
+                </button>
+              </div>
+              {customStatus && (
+                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium block">{customStatus}</span>
+              )}
+              {customSigns.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Saved:</span>
+                  {customSigns.map((cs) => (
+                    <span key={cs} className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded-lg bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 text-orange-700 dark:text-orange-300">
+                      {cs}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCustomSign(cs)}
+                        className="hover:text-rose-600 p-0.5"
+                        title={`Delete ${cs}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Optional Diagnostics Section (FPS & Confidence) */}
+        {showDiagnostics && (
+          <div className="mt-3 p-3.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800/60 border border-emerald-200/80 dark:border-slate-700 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Frame Rate</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                {cameraLive && fps ? `${fps} FPS` : '-- FPS'}
+              </span>
+            </div>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Confidence</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                {cameraLive ? `${Math.round(confidence * 100)}%` : '0%'}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ASL Interactive Reference Ribbon */}
-      <div className="rounded-2xl bg-cyber-card border border-cyber-border p-5 shadow-xl">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 p-4 sm:p-5 shadow-md">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Hand className="w-4 h-4 text-cyber-neon" />
