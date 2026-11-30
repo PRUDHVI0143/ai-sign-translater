@@ -28,23 +28,12 @@ export default function Header({
     <header className="border-b border-emerald-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-6 py-3 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4 shadow-sm transition-colors">
       {/* Brand & Connection Status */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center">
           <img
             src={theme === 'dark' ? './signlingo-logo-dark.png' : './signlingo-logo-light.png'}
-            alt="SignLingo Logo"
-            className="h-10 w-auto object-contain"
+            alt="SignLingo"
+            className="h-11 w-auto object-contain"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-1.5">
-                Sign<span className="text-emerald-600 dark:text-emerald-400">Lingo</span>
-              </h1>
-              <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30">
-                Sign AI
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Real-Time Sign Translator & Learning Academy</p>
-          </div>
         </div>
 
         {/* Live FPS & Engine Status */}
