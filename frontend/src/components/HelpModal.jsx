@@ -30,8 +30,10 @@ export default function HelpModal({ isOpen, onClose }) {
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
+            aria-label="Close about dialog"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -54,13 +56,38 @@ export default function HelpModal({ isOpen, onClose }) {
         <div className="p-3.5 rounded-xl bg-orange-50/80 dark:bg-slate-800/70 border border-orange-200 dark:border-slate-700 flex items-start gap-3 text-xs text-slate-700 dark:text-slate-200">
           <Sparkles className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <strong>Quick Tips:</strong> Keep your hand inside the camera frame. For chin/forehead signs like <strong>THANK YOU</strong>, <strong>MOM</strong>, and <strong>DAD</strong>, keep your face visible so the face-anchor detector can guide accuracy. Use <strong>Turn Off Camera</strong> anytime for privacy, and switch between <strong>Light</strong> and <strong>Dark</strong> mode in the header.
+            <strong>Quick Tips:</strong> Keep your hand inside the camera frame. For chin/forehead signs like <strong>THANK YOU</strong>, <strong>MOM</strong>, and <strong>DAD</strong>, keep your face visible so the face-anchor detector can guide accuracy. Use <strong>Stop camera</strong> anytime for privacy, and switch between <strong>Light</strong> and <strong>Dark</strong> mode in the header.
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs">
+          <span className="text-slate-700 dark:text-slate-200">
+            Built by <strong className="font-semibold text-slate-900 dark:text-white">Prudhvi Raj</strong>
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://github.com/PRUDHVI0143/ai-sign-translater"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 transition-colors"
+            >
+              GitHub: @PRUDHVI0143
+            </a>
+            <a
+              href="https://prudhvi0143.github.io/ai-sign-translater/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-700 transition-colors"
+            >
+              Live Website
+            </a>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
+          className="w-full min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
         >
           Got It, Start Exploring
         </button>
