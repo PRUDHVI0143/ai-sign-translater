@@ -30,9 +30,9 @@ export default function Header({
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
           <img
-            src="./signlingo-logo.png"
+            src={theme === 'dark' ? './signlingo-logo-dark.png' : './signlingo-logo-light.png'}
             alt="SignLingo Logo"
-            className="h-10 w-auto object-contain rounded-lg bg-white px-1.5 py-0.5 border border-emerald-200 dark:border-slate-700 shadow-sm"
+            className="h-10 w-auto object-contain"
           />
           <div>
             <div className="flex items-center gap-2">
