@@ -61,8 +61,17 @@ function classifyLandmarks(hand) {
   return PATTERN_TO_KEY[pattern] || null;
 }
 
-export default function SignBridge({ landmarks = [], frameImage = '', signData = {}, dictionary = {} }) {
+export default function SignBridge({
+  landmarks = [],
+  frameImage = '',
+  signData = {},
+  dictionary = {},
+  browserCameraActive = false,
+  browserStream = null,
+  onToggleAppCamera
+}) {
   const videoRef = useRef(null);
+  const sharedVideoRef = useRef(null);
   const streamRef = useRef(null);
   const landmarkerRef = useRef(null);
   const rafRef = useRef(null);
@@ -220,6 +229,22 @@ export default function SignBridge({ landmarks = [], frameImage = '', signData =
 
   useEffect(() => () => stopCamera(), []);
 
+  // Attach shared App browser stream when browserCameraActive is already on
+  useEffect(() => {
+    if (browserCameraActive && sharedVideoRef.current && browserStream) {
+      sharedVideoRef.current.srcObject = browserStream;
+      sharedVideoRef.current.play().catch(() => {});
+    }
+  }, [browserCameraActive, browserStream]);
+
+  // Attach local SignBridge stream whenever cameraActive toggles
+  useEffect(() => {
+    if (cameraActive && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [cameraActive]);
+
   // Use backend 52-sign engine output when available, else classify landmarks directly
   useEffect(() => {
     if (cameraActive) return;
@@ -326,6 +351,16 @@ export default function SignBridge({ landmarks = [], frameImage = '', signData =
             autoPlay
             muted
             playsInline
+            onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
+            className="w-full h-full object-contain -scale-x-100"
+          />
+        ) : browserCameraActive ? (
+          <video
+            ref={sharedVideoRef}
+            autoPlay
+            muted
+            playsInline
+            onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
             className="w-full h-full object-contain -scale-x-100"
           />
         ) : frameImage ? (
@@ -335,7 +370,17 @@ export default function SignBridge({ landmarks = [], frameImage = '', signData =
             className="w-full h-full object-contain"
           />
         ) : (
-          <p className="text-sm text-slate-400">Waiting for video stream...</p>
+          <div className="flex flex-col items-center gap-3 p-6 text-center">
+            <p className="text-sm text-slate-300">Camera is off</p>
+            {onToggleAppCamera && (
+              <button
+                onClick={onToggleAppCamera}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+              >
+                Start Browser Camera
+              </button>
+            )}
+          </div>
         )}
       </div>
 

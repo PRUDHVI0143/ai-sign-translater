@@ -240,6 +240,16 @@ export default function App() {
 
   useEffect(() => () => stopBrowserCamera(), [stopBrowserCamera]);
 
+  // Re-attach active MediaStream whenever <video> remounts (e.g., switching tabs)
+  useEffect(() => {
+    if (browserCameraActive && browserVideoRef.current && browserStreamRef.current) {
+      if (browserVideoRef.current.srcObject !== browserStreamRef.current) {
+        browserVideoRef.current.srcObject = browserStreamRef.current;
+      }
+      browserVideoRef.current.play().catch(() => {});
+    }
+  }, [browserCameraActive, activeTab]);
+
   const handleSetTargetSign = useCallback((target) => {
     targetSignRef.current = (target || 'A').toUpperCase();
     holdStartRef.current = null;
@@ -389,6 +399,9 @@ export default function App() {
             frameImage={frameData.image}
             signData={frameData.sign_translation || {}}
             dictionary={aslDictionary}
+            browserCameraActive={browserCameraActive}
+            browserStream={browserStreamRef.current}
+            onToggleAppCamera={handleToggleCamera}
           />
         )}
       </main>

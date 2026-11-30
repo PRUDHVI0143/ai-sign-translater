@@ -84,12 +84,13 @@ export default function VideoFeed({
     <div className="relative rounded-2xl overflow-hidden bg-cyber-card border border-cyber-border shadow-2xl flex flex-col items-center justify-center min-h-[420px] aspect-[4/3] max-w-full">
       {/* Live Video Feed (Browser MediaPipe or Backend Stream) */}
       {browserCameraActive ? (
-        <div className="relative w-full h-full">
+        <div className="relative w-full h-full min-h-[360px] bg-slate-950">
           <video
             ref={browserVideoRef}
             autoPlay
             muted
             playsInline
+            onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
             className="w-full h-full object-cover -scale-x-100 select-none pointer-events-none"
           />
           <canvas
