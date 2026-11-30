@@ -7,7 +7,7 @@ export default function HelpModal({ isOpen, onClose }) {
   const MODES_INFO = [
     {
       title: 'Sign Translator',
-      desc: 'Translates ASL fingerspelling (A–Z), numbers (1–10), everyday phrases, and custom signs in real time. Hold a sign steady for ~0.75s to append it to the Sentence Builder, translate into 5 languages, speak aloud, or export as .txt.'
+      desc: 'Translates ASL fingerspelling (A–Z), numbers (1–10), everyday phrases, and custom signs in real time. Hold a sign steady for your configured hold duration (2.0s–3.0s, default 2.5s) to append it to the Translation box, translate into 5 languages, read aloud, or export as .txt.'
     },
     {
       title: 'Learning Academy',
