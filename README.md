@@ -1,35 +1,56 @@
-# GestureBridge — AI Sign Language Learning & Translator
+<p align="center">
+  <img src="frontend/public/signlingo-logo-light.png" alt="SignLingo Logo" width="260" />
+</p>
 
-**GestureBridge** is a real-time American Sign Language (ASL) **Translator, Interactive Learning Academy, and Multilingual Sign Bridge** powered by **FastAPI + OpenCV + MediaPipe** on the backend and **React + Tailwind CSS** (with optional **Electron** desktop shell) on the frontend.
+<h1 align="center">SignLingo — AI Sign Language Learning & Real-Time Translator</h1>
+
+<p align="center">
+  Real-time American Sign Language (ASL) <strong>Translator</strong>, interactive <strong>Learning Academy</strong>, and multilingual <strong>Sign Bridge</strong> — running directly in your browser with MediaPipe AI or locally with FastAPI + OpenCV.
+</p>
+
+<p align="center">
+  <a href="https://prudhvi0143.github.io/ai-sign-translater/">
+    <strong>Live Website: https://prudhvi0143.github.io/ai-sign-translater/</strong>
+  </a>
+</p>
+
+---
+
+## Website Preview
+
+### Desktop (Light & Dark Themes)
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![SignLingo Desktop Light](docs/screenshots/desktop-light.png) | ![SignLingo Desktop Dark](docs/screenshots/desktop-dark.png) |
+
+### Mobile Experience (`390px` with Bottom Navigation)
+| Translate | Learning Academy |
+| :---: | :---: |
+| ![SignLingo Mobile Translate](docs/screenshots/mobile-translate.png) | ![SignLingo Mobile Learning Academy](docs/screenshots/mobile-learn.png) |
 
 ---
 
 ## Key Features
 
 ### 1. Sign Translator
-- **Real-Time ASL Recognition:** Detects **A–Z** fingerspelling, **numbers 1–10**, **everyday phrases** (`HI`, `HELLO`, `BYE`, `THANK YOU`, `PLEASE`, `SORRY`, `HOW ARE YOU?`, `FINE`, `HELP`, `YES`, `NO`, `I LOVE YOU`), and **two-handed signs** (`HELP`, `HOW_ARE_YOU`, `NICE_TO_MEET_YOU`).
-- **Face-Anchor Awareness:** Uses lightweight OpenCV face detection (chin & forehead anchors) to distinguish location-based signs such as `THANK_YOU` vs. `HELLO` and `MOM` vs. `DAD`.
-- **Sentence Builder & Auto-Complete:** Auto-commits steady signs, suggests word completions, supports **5-language translation & Text-to-Speech** (`English`, `Hindi`, `Spanish`, `French`, `Tamil`), and exports transcripts as `.txt`.
-- **Custom Sign Trainer:** Record your own hand pose (averaged across 15 frames) and save or delete custom signs locally.
+- **Standalone Browser AI + Local Backend:** Runs directly on GitHub Pages using MediaPipe HandLandmarker in the browser, or connects to the FastAPI + OpenCV backend locally.
+- **Real-Time ASL Recognition:** Detects **A–Z** fingerspelling, **numbers 1–10**, **everyday phrases** (`HI`, `HELLO`, `BYE`, `THANK YOU`, `PLEASE`, `SORRY`, `HOW ARE YOU?`, `FINE`, `HELP`, `YES`, `NO`, `I LOVE YOU`), and motion signs (`J`, `Z`, `YES`) with 7-frame temporal consensus smoothing.
+- **Steady Hold-to-Commit (2.0s–3.0s):** Configurable hold timer (default `2.5s`) with a live `"Hold steady"` progress bar and `250ms` anti-flicker grace period so accidental hand movements aren't committed.
+- **Translation Output & Voice:** **Read aloud** (Web Speech TTS in **English, Hindi, Spanish, French, and Tamil**), **Copy**, smart word auto-complete suggestions, `.txt` transcript export, custom sign trainer, and an optional collapsible **Diagnostics** panel (FPS & Confidence).
 
 ### 2. Learning Academy
-- **13 Structured Lessons:**
-  - Beginner Video Tutorial Guide
-  - Full **A–Z** Alphabet (4 progressive parts)
-  - Numbers **1–10**
-  - Daily Greetings (`Hi`, `Hello`, `Bye`, `Good Morning`, `Nice to Meet You`)
-  - Everyday Talk & Replies (`How Are You?`, `Fine`, `Yes`, `No`, `Thank You`, `Please`, `Sorry`, `Help`, `OK`, `I Love You`)
-  - Family & People, Food & Drink, Emergency & Needs, Emotions & Feelings, and Questions (`Who`, `What`, `Where`)
-- **Step-by-Step Hand Pose Reference Diagrams:** Custom anatomical SVG diagrams with 2-step visual sequences (`Step 1 → Step 2`), body/face anchors, and motion arrows.
-- **Practice Modes & Gamification:** Guided Practice, Memory Quiz, and **Word Spelling Challenge**, with persistent **XP**, **Day-to-Day Daily Streak**, **Daily Goal (5/day)**, and **Prev / Next Lesson** navigation.
+- **Swipeable & Keyboard-Accessible A–Z Picker:** Quickly jump to any letter `A–Z` with touch swipe or arrow keys (`ArrowLeft`, `ArrowRight`, `Home`, `End`).
+- **13 Structured Lessons:** Beginner Video Tutorial Guide, A–Z Alphabet (4 progressive parts), Numbers 1–10, Daily Greetings, Everyday Talk & Replies, Family & People, Food & Drink, Emergency & Needs, Emotions & Feelings, and Questions.
+- **Verified ASL Hand Reference Diagrams:** Step-by-step anatomical SVG diagrams (`Step 1 -> Step 2`), posture tips, and `"Start practice"` CTA right beside the live practice camera.
+- **Practice Modes & Gamification:** Guided Practice, Memory Quiz, and Word Spelling Challenge with persistent **XP**, **Daily Streak**, and **Daily Goal (5/day)**.
 
 ### 3. Sign Bridge (Two-Way Communication)
-- **Multilingual Voice Output:** Translates recognized signs into **English, Hindi, Spanish, French, and Tamil** with native Web Speech TTS playback and phrase history.
+- **Multilingual Voice Output:** Translates recognized signs into **English, Hindi, Spanish, French, and Tamil** with native TTS playback and phrase history.
 - **Two-Way Speech-to-Sign Mode:** Speak with your microphone (or type a reply) to display matching ASL hand-pose diagrams word-by-word.
 
-### 4. Privacy & UI Controls
-- **Turn Off / Turn On Camera:** Immediately releases your physical webcam when toggled off.
-- **Light & Dark Mode:** Friendly **Light Green + White + Light Orange** Light Mode and full **Dark Mode**.
+### 4. Mobile-First UI & Themes
+- **Bottom Navigation Bar on Mobile:** Dedicated `Translate`, `Learn`, and `Sign Bridge` tabs with safe-area padding (`env(safe-area-inset-bottom)`) and `44px+` touch targets.
+- **Light & Dark Modes:** Clean white & pale mint surfaces in Light Mode and deep navy surfaces with mint accents in Dark Mode.
 
 ---
 
@@ -48,23 +69,27 @@ GestureBridge/
 ├── frontend/
 │   └── src/
 │       ├── App.jsx
-│       ├── utils/translations.js
+│       ├── utils/
+│       │   ├── browserSignEngine.js
+│       │   └── translations.js
 │       └── components/
 │           ├── Header.jsx
+│           ├── MobileBottomNav.jsx
 │           ├── VideoFeed.jsx
 │           ├── SignTranslator.jsx
 │           ├── SignAcademy.jsx
 │           ├── SignBridge.jsx
 │           ├── SignHandDiagram.jsx
 │           └── HelpModal.jsx
-├── desktop/
-│   └── main.js              # Electron shell with auto-backend & tray menu
-└── run_windows.ps1 / run_windows.bat
+├── docs/
+│   └── screenshots/         # Desktop & mobile UI previews
+└── desktop/
+    └── main.js              # Electron shell with auto-backend & tray menu
 ```
 
 ---
 
-## Quick Start (Windows)
+## Quick Start (Local Development)
 
 ```powershell
 # 1. Start the Python AI backend
@@ -72,7 +97,7 @@ cd GestureBridge
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser (or launch the Electron desktop shell with `cd desktop; npm start`).
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser, or use the live hosted version at **[https://prudhvi0143.github.io/ai-sign-translater/](https://prudhvi0143.github.io/ai-sign-translater/)**.
 
 ### Run Unit Tests
 ```powershell
