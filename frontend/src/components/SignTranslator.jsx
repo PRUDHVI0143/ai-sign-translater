@@ -34,8 +34,7 @@ export default function SignTranslator({
   const [sentence, setSentence] = useState('HELLO ');
   const [copied, setCopied] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
-  const [realtimeMode, setRealtimeMode] = useState(true);
-  const [commitDelay, setCommitDelay] = useState(0.4); // Faster 0.4s real-time commit
+  const [commitDelay, setCommitDelay] = useState(2.5); // 2.5s steady hold before taking sign
   const [holdProgress, setHoldProgress] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [selectedRefSign, setSelectedRefSign] = useState(null);
@@ -115,6 +114,7 @@ export default function SignTranslator({
   };
 
   const lastCommittedSignRef = useRef(null);
+  const pendingSignRef = useRef(null);
   const holdStartRef = useRef(null);
   const dropGraceRef = useRef(null);
   const currentSign = signData.sign || 'NONE';
@@ -147,42 +147,52 @@ export default function SignTranslator({
     }
   };
 
-  // Commit Sign into the Sentence Builder with progress timer & 180ms anti-flicker grace
+  // Commit Sign into the Sentence Builder with smooth 50ms progress ticks & 250ms anti-flicker grace
   useEffect(() => {
-    const now = performance.now();
-    if (currentSign === 'NONE' || currentSign === 'UNKNOWN' || confidence < 0.62) {
-      if (!dropGraceRef.current) dropGraceRef.current = now;
-      if (now - dropGraceRef.current > 180) {
+    const isValid = currentSign !== 'NONE' && currentSign !== 'UNKNOWN' && confidence >= 0.62;
+
+    if (!isValid) {
+      if (!dropGraceRef.current) dropGraceRef.current = performance.now();
+      const graceTimer = setTimeout(() => {
         holdStartRef.current = null;
+        pendingSignRef.current = null;
+        lastCommittedSignRef.current = null;
         setHoldProgress(0);
-      }
-      return;
+      }, 250);
+      return () => clearTimeout(graceTimer);
     }
+
     dropGraceRef.current = null;
 
-    // Reset hold start if sign changed
-    if (currentSign !== lastCommittedSignRef.current) {
-      if (!holdStartRef.current) {
-        holdStartRef.current = now;
-      }
+    if (currentSign === lastCommittedSignRef.current) {
+      setHoldProgress(0);
+      return;
+    }
 
-      const elapsed = (now - holdStartRef.current) / 1000;
+    if (pendingSignRef.current !== currentSign) {
+      pendingSignRef.current = currentSign;
+      holdStartRef.current = performance.now();
+      setHoldProgress(0);
+    } else if (!holdStartRef.current) {
+      holdStartRef.current = performance.now();
+    }
+
+    const tick = () => {
+      if (!holdStartRef.current || pendingSignRef.current !== currentSign) return;
+      const elapsed = (performance.now() - holdStartRef.current) / 1000;
       const progress = Math.min(100, Math.round((elapsed / commitDelay) * 100));
       setHoldProgress(progress);
 
       if (elapsed >= commitDelay) {
-        // Trigger commit
         lastCommittedSignRef.current = currentSign;
+        pendingSignRef.current = null;
         holdStartRef.current = null;
         setHoldProgress(0);
 
-        let addedText = '';
-        if (currentSign.length === 1) {
-          addedText = currentSign;
-        } else {
-          const translated = translateSignKey(currentSign, language);
-          addedText = ` ${translated} `;
-        }
+        const addedText =
+          currentSign.length === 1
+            ? currentSign
+            : ` ${translateSignKey(currentSign, language)} `;
 
         setSentence((prev) => {
           const updated = prev + addedText;
@@ -194,11 +204,12 @@ export default function SignTranslator({
 
         playSound('click');
       }
-    } else {
-      // Already committed this sign, wait until user changes pose
-      setHoldProgress(0);
-    }
-  }, [currentSign, confidence, commitDelay, autoSpeak]);
+    };
+
+    tick();
+    const intervalId = setInterval(tick, 50);
+    return () => clearInterval(intervalId);
+  }, [currentSign, confidence, commitDelay, autoSpeak, language]);
 
   const readableWord = (code) => {
     if (code === 'I_LOVE_YOU') return 'I love you';
@@ -305,21 +316,16 @@ export default function SignTranslator({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const next = !realtimeMode;
-                setRealtimeMode(next);
-                setCommitDelay(next ? 0.4 : 0.75);
-              }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
-                realtimeMode
-                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                  : 'bg-slate-800 border-slate-700 text-slate-400'
-              }`}
-              title="Toggle fast real-time streaming commit (0.4s) vs deliberate hold (0.75s)"
+            <select
+              value={commitDelay}
+              onChange={(e) => setCommitDelay(Number(e.target.value))}
+              className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200"
+              title="How long to hold a hand sign before taking it"
             >
-              {realtimeMode ? 'Real-Time: ON' : 'Real-Time: Hold'}
-            </button>
+              <option value={2.0}>Hold: 2.0s</option>
+              <option value={2.5}>Hold: 2.5s</option>
+              <option value={3.0}>Hold: 3.0s</option>
+            </select>
 
             <select
               value={language}
