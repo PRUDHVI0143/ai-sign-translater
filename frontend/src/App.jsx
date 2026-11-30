@@ -306,11 +306,11 @@ export default function App() {
         onOpenHelp={() => setIsHelpOpen(true)}
       />
 
-      <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto w-full">
         {/* TAB 1: SIGN TRANSLATOR */}
         {activeTab === 'translator' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 flex flex-col gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+            <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-6">
               <VideoFeed
                 frameImage={frameData.image}
                 landmarks={frameData.landmarks}
@@ -327,10 +327,10 @@ export default function App() {
                 onToggleCamera={handleToggleCamera}
               />
 
-              <div className="p-4 rounded-2xl bg-cyber-card border border-cyber-border text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between shadow-sm">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-cyber-card border border-cyber-border text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm">
                 <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  Sign recognition active: hold sign steady for ~0.75s to auto-commit
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
+                  Sign recognition active: hold sign steady for ~2.5s to auto-commit
                 </span>
                 <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">ASL A–Z, 1–10 & Phrases</span>
               </div>
@@ -348,9 +348,9 @@ export default function App() {
 
         {/* TAB 2: LEARNING ACADEMY */}
         {activeTab === 'academy' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
             <div className="lg:col-span-5 flex flex-col gap-4">
-              <div className="sticky top-20">
+              <div className="lg:sticky lg:top-20">
                 <VideoFeed
                   frameImage={frameData.image}
                   gesture={frameData.sign_translation?.name || frameData.gesture}

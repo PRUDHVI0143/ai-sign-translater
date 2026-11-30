@@ -81,10 +81,10 @@ export default function VideoFeed({
   ];
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-cyber-card border border-cyber-border shadow-2xl flex flex-col items-center justify-center min-h-[420px] aspect-[4/3] max-w-full">
+    <div className="relative rounded-2xl overflow-hidden bg-cyber-card border border-cyber-border shadow-2xl flex flex-col items-center justify-center min-h-[250px] sm:min-h-[420px] aspect-[4/3] w-full max-w-full">
       {/* Live Video Feed (Browser MediaPipe or Backend Stream) */}
       {browserCameraActive ? (
-        <div className="relative w-full h-full min-h-[360px] bg-slate-950">
+        <div className="relative w-full h-full min-h-[250px] sm:min-h-[360px] bg-slate-950">
           <video
             ref={browserVideoRef}
             autoPlay
@@ -141,11 +141,11 @@ export default function VideoFeed({
       )}
 
       {/* Top HUD: Recognized Sign & Target */}
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-emerald-200 dark:border-slate-700 shadow-lg">
-          <Hand className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-800 dark:text-white tracking-wide">
+      <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+        <div className="flex items-center gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-emerald-200 dark:border-slate-700 shadow-lg">
+          <Hand className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-white tracking-wide">
               {gesture !== 'NONE' && gesture !== 'TRACKING' ? gesture.replace(/_/g, ' ') : (gesture === 'TRACKING' ? 'HAND TRACKING' : 'NO HAND DETECTED')}
             </span>
             {confidence > 0 && (
@@ -158,8 +158,8 @@ export default function VideoFeed({
 
         <div className="flex items-center gap-2">
           {action && action !== 'IDLE' && action !== 'NO_HAND' && (
-            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl backdrop-blur-md border text-xs font-bold shadow-lg ${getActionColor()}`}>
-              <Zap className="w-3.5 h-3.5" />
+            <div className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl backdrop-blur-md border text-[11px] sm:text-xs font-bold shadow-lg ${getActionColor()}`}>
+              <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>{action.replace(/_/g, ' ')}</span>
             </div>
           )}
@@ -168,7 +168,7 @@ export default function VideoFeed({
 
       {/* Live Finger Telemetry HUD (Bottom Bar) */}
       {fingerStates && Object.keys(fingerStates).length > 0 && (
-        <div className="absolute bottom-4 left-4 flex items-center gap-1.5 pointer-events-none bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-slate-700 shadow-lg">
+        <div className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 flex items-center gap-1 sm:gap-1.5 pointer-events-none bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-emerald-200 dark:border-slate-700 shadow-lg">
           <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold mr-1">Fingers:</span>
           {fingers.map((f) => {
             const isExt = fingerStates[f.key];

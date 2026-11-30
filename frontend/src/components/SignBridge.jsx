@@ -328,7 +328,7 @@ export default function SignBridge({
   const replySignKeys = textToSignKeys(spokenInput);
 
   return (
-    <div className="max-w-4xl mx-auto p-6 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 shadow-xl space-y-5">
+    <div className="max-w-4xl mx-auto p-3.5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 shadow-xl space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">

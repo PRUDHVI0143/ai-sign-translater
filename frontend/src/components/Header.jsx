@@ -25,14 +25,14 @@ export default function Header({
   onOpenHelp
 }) {
   return (
-    <header className="border-b border-emerald-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-6 py-3 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4 shadow-sm transition-colors">
+    <header className="border-b border-emerald-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shadow-sm transition-colors">
       {/* Brand & Connection Status */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
         <div className="flex items-center">
           <img
             src={theme === 'dark' ? './signlingo-logo-dark.png' : './signlingo-logo-light.png'}
             alt="SignLingo"
-            className="h-11 w-auto object-contain"
+            className="h-8 sm:h-11 w-auto object-contain"
           />
         </div>
 
@@ -58,49 +58,49 @@ export default function Header({
       </div>
 
       {/* Primary 3-Tab Navigation: Sign Translator, Learning Academy, Sign Bridge */}
-      <nav className="flex items-center p-1 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 shadow-inner">
+      <nav className="order-3 lg:order-2 w-full lg:w-auto flex items-center p-1 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 shadow-inner overflow-x-auto">
         <button
           onClick={() => onTabChange('translator')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
             activeTab === 'translator'
               ? 'bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
           }`}
         >
-          <MessageSquare className="w-3.5 h-3.5" />
+          <MessageSquare className="w-3.5 h-3.5 shrink-0" />
           <span>Sign Translator</span>
         </button>
 
         <button
           onClick={() => onTabChange('academy')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
             activeTab === 'academy'
               ? 'bg-white dark:bg-slate-900 border border-orange-300 dark:border-orange-500/50 text-orange-700 dark:text-orange-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-orange-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
           }`}
         >
-          <GraduationCap className="w-3.5 h-3.5" />
+          <GraduationCap className="w-3.5 h-3.5 shrink-0" />
           <span>Learning Academy</span>
         </button>
 
         <button
           onClick={() => onTabChange('bridge')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`flex-1 lg:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
             activeTab === 'bridge'
               ? 'bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400 shadow-sm'
               : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
           }`}
         >
-          <MessageSquare className="w-3.5 h-3.5" />
+          <MessageSquare className="w-3.5 h-3.5 shrink-0" />
           <span>Sign Bridge</span>
         </button>
       </nav>
 
       {/* Camera, Theme & Help Controls */}
-      <div className="flex items-center gap-2.5">
+      <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2.5">
         <button
           onClick={onToggleCamera}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs transition-all border ${
+          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-semibold text-xs transition-all border ${
             cameraEnabled
               ? 'bg-emerald-50 dark:bg-emerald-500/15 hover:bg-orange-50 dark:hover:bg-rose-500/20 text-emerald-700 dark:text-emerald-300 hover:text-orange-700 dark:hover:text-rose-300 border-emerald-300 dark:border-emerald-500/40'
               : 'bg-orange-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-orange-800 dark:text-slate-300 border-orange-300 dark:border-slate-700'
@@ -110,12 +110,14 @@ export default function Header({
           {cameraEnabled ? (
             <>
               <Video className="w-3.5 h-3.5" />
-              <span>Turn Off Camera</span>
+              <span className="hidden sm:inline">Turn Off Camera</span>
+              <span className="sm:hidden">Cam Off</span>
             </>
           ) : (
             <>
               <VideoOff className="w-3.5 h-3.5 text-orange-600 dark:text-rose-400" />
-              <span>Turn On Camera</span>
+              <span className="hidden sm:inline">Turn On Camera</span>
+              <span className="sm:hidden">Cam On</span>
             </>
           )}
         </button>

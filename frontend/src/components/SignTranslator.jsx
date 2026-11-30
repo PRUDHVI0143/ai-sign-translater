@@ -249,9 +249,9 @@ export default function SignTranslator({
   const commonSignsList = ['HELLO', 'THANK_YOU', 'YES', 'NO', 'I_LOVE_YOU', 'PEACE', 'OK', 'HELP'];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Real-Time Detection Spotlight Card */}
-      <div className="rounded-2xl bg-cyber-card/90 border border-cyber-border p-5 backdrop-blur-md relative overflow-hidden shadow-xl">
+      <div className="rounded-2xl bg-cyber-card/90 border border-cyber-border p-4 sm:p-5 backdrop-blur-md relative overflow-hidden shadow-xl">
         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -305,17 +305,17 @@ export default function SignTranslator({
       </div>
 
       {/* Sentence / Phrase Builder */}
-      <div className="rounded-2xl bg-cyber-card border border-cyber-border p-6 shadow-2xl relative">
-        <div className="flex items-center justify-between mb-3">
+      <div className="rounded-2xl bg-cyber-card border border-cyber-border p-4 sm:p-6 shadow-2xl relative">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-slate-200 tracking-wide uppercase flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-cyber-cyan" />
+              <BookOpen className="w-4 h-4 text-cyber-cyan shrink-0" />
               Translated Sentence Builder
             </h3>
-            <span className="text-xs text-slate-500">({sentence.trim().length} chars)</span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">({sentence.trim().length} chars)</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={commitDelay}
               onChange={(e) => setCommitDelay(Number(e.target.value))}
@@ -384,8 +384,8 @@ export default function SignTranslator({
         )}
 
         {/* Action Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-cyber-border/60">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mt-4 pt-4 border-t border-cyber-border/60">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Speak TTS Button */}
             <button
               onClick={() => speakText(sentence)}
@@ -511,7 +511,7 @@ export default function SignTranslator({
         </div>
 
         {/* 26 Letters Row */}
-        <div className="grid grid-cols-7 sm:grid-cols-9 md:grid-cols-13 gap-1.5">
+        <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5">
           {alphabetList.map((char) => {
             const isCurrent = currentSign === char;
             const isSelected = selectedRefSign === char;
