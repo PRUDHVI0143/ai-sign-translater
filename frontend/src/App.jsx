@@ -330,7 +330,7 @@ export default function App() {
         onOpenHelp={() => setIsHelpOpen(true)}
       />
 
-      <main className="flex-1 p-3 sm:p-6 pb-24 lg:pb-6 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-3 sm:p-6 max-w-7xl mx-auto w-full">
         {/* TAB 1: SIGN TRANSLATOR */}
         {activeTab === 'translator' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
@@ -430,6 +430,23 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="border-t border-emerald-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 px-4 pt-4 pb-24 lg:pb-5 text-center text-xs text-slate-600 dark:text-slate-400">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
+          <span>
+            Built by <strong className="font-semibold text-slate-900 dark:text-slate-100">Prudhvi Raj</strong>
+          </span>
+          <span className="hidden sm:inline text-slate-400" aria-hidden="true">•</span>
+          <a
+            href="https://github.com/PRUDHVI0143/ai-sign-translater"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-lg bg-emerald-50 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-slate-700 border border-emerald-200 dark:border-slate-700 font-mono font-semibold text-emerald-700 dark:text-emerald-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <span>GitHub: @PRUDHVI0143</span>
+          </a>
+        </div>
+      </footer>
 
       <MobileBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
       <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />

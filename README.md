@@ -104,3 +104,9 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser, or use 
 cd GestureBridge
 python -m unittest backend/tests/test_sign_recognizer.py -v
 ```
+
+---
+
+<p align="center">
+  Built by <strong>Prudhvi Raj</strong> • <a href="https://github.com/PRUDHVI0143/ai-sign-translater">GitHub: @PRUDHVI0143</a>
+</p>
